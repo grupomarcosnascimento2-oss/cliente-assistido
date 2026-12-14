@@ -3,6 +3,7 @@
    CACHE no sw.js e a linha na tabela do documento vivo). [versão, data, o que mudou] */
 'use strict';
 window.CA_VERSOES = [
+  ['1.94.0', '14/12/2026', 'CORREÇÃO pedida pelo Marcos (enviando pelo computador na Goiás Sede): com o app configurado como WhatsApp Business (settings.app b), openLink gerava link intent://, que só funciona no Android, e no computador nada abria. Agora: computador = https://web.whatsapp.com/send?phone=&text= (ehCelular falso), aberto sempre na mesma aba nomeada ca_whatsapp (captura de clique põe target); iPhone = wa.me; Android segue com intent:// pelo app escolhido. travaDe do só acompanha também trava links do web.whatsapp.com.'],
   ['1.93.9', '25/11/2026', 'Fraternidade Viva: botão de pagamento com chamada mais persuasiva. Opção 6: “Quero começar minha formação” com a linha “R$ 9,90 no Pix · acesso na hora” (antes “Pagar R$ 9,90 com Pix”), a pedido do Marcos.'],
   ['1.93.8', '25/11/2026', 'Fraternidade Viva: a fita do preço diz “Investimento”. Antes era “Preço de lançamento”, a pedido do Marcos (opções 4 e 6).'],
   ['1.93.7', '25/11/2026', 'Fraternidade Viva: ajuste no texto da seção “Quem é Marcos Nascimento?”. Saiu “com os acertos e também com os erros”, a pedido do Marcos.'],

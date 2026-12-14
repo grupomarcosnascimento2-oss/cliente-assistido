@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.93.9', data: '25/11/2026' };
+const APP_VERSION = { num: '1.94.0', data: '14/12/2026' };
 const NOVIDADES = [
+  'No computador, o botão de enviar abre direto o WhatsApp Web, numa aba ao lado.',
   'Fraternidade Viva: botão de pagamento com chamada mais persuasiva.',
   'Fraternidade Viva: a fita do preço diz “Investimento”.',
   'Fraternidade Viva: ajuste no texto da seção “Quem é Marcos Nascimento?”.',
@@ -780,7 +781,7 @@ function travaDe(el) {
     const d = el.closest('.so-dono');
     if (d && !(b.classList.contains('acompCriar') && d.classList.contains('camp-acomp') && !el.closest('#btnEncerrarCamp'))) return MSG_DONO;
   }
-  if (soAcompanha() && (el.closest('a[href^="intent:"], a[href*="wa.me/"]') || el.closest(TRAVA_ACOMP))) return MSG_LOJA;
+  if (soAcompanha() && (el.closest('a[href^="intent:"], a[href*="wa.me/"], a[href*="web.whatsapp.com/"]') || el.closest(TRAVA_ACOMP))) return MSG_LOJA;
   return '';
 }
 let travaT = null;
@@ -797,9 +798,17 @@ function avisoTrava(msg) {
 }, true));
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && travaDe(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); avisoTrava(travaDe(e.target)); } }, true);
 document.addEventListener('toggle', e => { if (e.target && e.target.open && travaDe(e.target)) e.target.open = false; }, true);
+// 1.94.0: o link intent:// só funciona no Android; no computador abre direto o WhatsApp Web, no iPhone o wa.me
+const UA_ = navigator.userAgent || '';
+const ehAndroid = /Android/i.test(UA_);
+const ehCelular = ehAndroid || /iPhone|iPad|iPod|Mobile/i.test(UA_) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const webLink = (num, text) => 'https://web.whatsapp.com/send?phone=' + num + '&text=' + encodeURIComponent(text);
+// no computador, o WhatsApp Web abre sempre na mesma aba ao lado, e o app continua aberto nesta
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="https://web.whatsapp.com/"]'); if (a) { a.target = 'ca_whatsapp'; a.rel = 'opener'; } }, true);
 function openLink(num, text) {
   const app = S.settings.app;
-  if (app === 'a' || location.protocol !== 'https:') return waLink(num, text);
+  if (!ehCelular) return webLink(num, text);
+  if (!ehAndroid || app === 'a' || location.protocol !== 'https:') return waLink(num, text);
   const pk = app === 'b' ? 'com.whatsapp.w4b' : 'com.whatsapp';
   return 'intent://send?phone=' + num + '&text=' + encodeURIComponent(text) + '#Intent;scheme=whatsapp;package=' + pk + ';S.browser_fallback_url=' + encodeURIComponent(waLink(num, text)) + ';end';
 }
