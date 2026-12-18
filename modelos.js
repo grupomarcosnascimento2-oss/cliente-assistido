@@ -11,6 +11,7 @@
       mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
     return d(y, mes, dia);
   };
+  const soma = (x, n) => { const t = new Date(x); t.setDate(t.getDate() + n); return t; };
   const blackFriday = y => { const t = nthDow(y, 11, 4, 4); t.setDate(t.getDate() + 1); return t; };
 
   const AUD = (o) => Object.assign({ groups: ['todos'], status: 'todos', compraDias: 0, semContatoDias: 0, niverMes: false, semNiver: false }, o || {});
@@ -171,6 +172,172 @@
       'Olá, {nome}! Foi uma alegria atender você este ano. Feliz Ano Novo! 🥂',
       'Oi, {nome}! Encerramos o ano agradecendo a sua confiança. Que venha um ano novo incrível!',
       '{nome}, muito obrigado por fazer parte da nossa história este ano. Boas festas e feliz Ano Novo! ✨'
+    ] },
+    /* ---------- 1.96.0: Paróquia Assistida (seg 'paroquia': só aparecem nas paróquias; o comércio não vê) ----------
+       Regras dos textos: acolher, convidar e agradecer; nunca cobrar, nunca falar de valor de dízimo, nunca culpar quem se afastou;
+       não inventar horário nem local (a paróquia completa ao revisar). {loja} = nome da paróquia. */
+    { key: 'pa-aproximacao', seg: 'paroquia', tipo: 'rel', nome: 'Primeiro oi (aproximação)', desc: 'Para quem ainda não recebeu nada da paróquia: um oi, sem pedir nada', aud: AUD({ status: 'nunca' }), msgs: [
+      'Oi, {nome}, tudo bem? Aqui é da {loja} 😊 Agora você também pode falar com a nossa comunidade por aqui, no WhatsApp. Sempre que precisar, é só chamar!',
+      'Olá, {nome}! Aqui é da {loja}. Salva o nosso número 📲 Por aqui vamos te avisar das missas, celebrações e encontros da comunidade.',
+      'Oi, {nome}! Que alegria ter você na nossa comunidade da {loja} 🙏 Queremos ficar mais perto de você. Conte sempre com a gente!',
+      'Olá, {nome}, tudo certo? Aqui é da {loja}. Estamos entrando em contato com os nossos paroquianos para caminhar mais juntos. Qualquer necessidade, é só chamar neste número.',
+      'Oi, {nome}! Aqui é da {loja} 😊 Passei só para dar um oi e dizer que a nossa comunidade está de portas abertas para você. Que Deus te abençoe!'
+    ] },
+    { key: 'pa-boas-vindas', seg: 'paroquia', tipo: 'rel', nome: 'Boas-vindas ao novo paroquiano', desc: 'Para quem chegou agora à comunidade', aud: AUD({ groups: ['novos'], status: 'nunca' }), msgs: [
+      'Oi, {nome}! Seja muito bem-vindo(a) à {loja} 🙏 É uma alegria ter você com a gente. Se quiser conhecer as pastorais e os horários das missas, é só me chamar aqui.',
+      'Olá, {nome}! Que bom que você chegou à nossa comunidade. A {loja} é a sua casa. Precisando de qualquer coisa, conte com a gente 😊',
+      'Oi, {nome}, tudo bem? Passando para te dar as boas-vindas à {loja}. Quer receber por aqui os avisos da comunidade?',
+      'Olá, {nome}! A {loja} recebe você de braços abertos 🤗 Se quiser servir em alguma pastoral ou só conhecer melhor a comunidade, me avisa!',
+      'Oi, {nome}! Bem-vindo(a) à família da {loja}. Que Deus abençoe a sua caminhada com a gente. Posso te ajudar em alguma coisa?'
+    ] },
+    { key: 'pa-saudade', seg: 'paroquia', tipo: 'rel', nome: 'Sentimos sua falta', desc: 'Afastados e quem está sem contato há 60 dias: um carinho, sem cobrança', aud: AUD({ groups: ['sumidos', 'outros', 'novos'], semContatoDias: 60 }), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Faz um tempinho que não nos falamos e lembramos de você com carinho. Como você está? 🙏',
+      'Olá, {nome}, tudo bem com você e a sua família? A comunidade da {loja} sente a sua falta. As portas estão sempre abertas.',
+      'Oi, {nome}! Passando só para dizer que você faz parte da nossa comunidade e é sempre bem-vindo(a). Se precisar de algo, estamos aqui 😊',
+      'Olá, {nome}! Hoje rezamos pelos nossos paroquianos e lembramos de você. Tem alguma intenção que você queira que a gente leve à oração?',
+      'Oi, {nome}! Aqui é da {loja}. Sem pressa e sem cobrança: quando quiser voltar a caminhar com a gente, será uma alegria te receber 🤗'
+    ] },
+    { key: 'pa-convite', seg: 'paroquia', tipo: 'rel', nome: 'Convite para missa ou evento', desc: 'Convite para uma celebração, encontro ou evento da comunidade (complete com dia e horário)', aud: AUD(), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Queremos te convidar com carinho para celebrar com a gente. Podemos contar com a sua presença? 🙏',
+      'Olá, {nome}! A comunidade da {loja} vai se reunir e a sua presença vai deixar tudo mais bonito. Vem com a gente?',
+      'Oi, {nome}, tudo bem? Temos um encontro especial na {loja} e lembramos de você. Quer que eu te mande os detalhes?',
+      'Olá, {nome}! Traga a sua família e venha celebrar com a gente na {loja} 😊 Será uma alegria te ver!',
+      'Oi, {nome}! Fica aqui o nosso convite para estar com a comunidade da {loja}. Posso te passar o dia e o horário?'
+    ] },
+    { key: 'pa-padroeiro', seg: 'paroquia', tipo: 'rel', nome: 'Festa do padroeiro', desc: 'Convite para a festa do padroeiro (ajuste o nome do santo e as datas)', aud: AUD(), msgs: [
+      'Oi, {nome}! A festa do nosso padroeiro está chegando e a {loja} quer celebrar com você 🙏 Podemos contar com a sua presença?',
+      'Olá, {nome}! É tempo de festa na {loja}: vamos celebrar o nosso padroeiro com missa, oração e confraternização. Vem com a sua família!',
+      'Oi, {nome}, tudo bem? A comunidade está se preparando para a festa do padroeiro. Quer receber a programação por aqui?',
+      'Olá, {nome}! A festa do padroeiro é a festa de toda a comunidade da {loja}. Será uma alegria ter você com a gente 😊',
+      'Oi, {nome}! Já reservou um tempo para a festa do nosso padroeiro? Posso te mandar os dias e os horários das celebrações?'
+    ] },
+    { key: 'pa-niver-mes', seg: 'paroquia', tipo: 'rel', nome: 'Aniversariantes do mês', desc: 'Uma bênção para quem faz aniversário este mês', aud: AUD({ niverMes: true }), msgs: [
+      'Oi, {nome}! Este é o mês do seu aniversário e a comunidade da {loja} vai rezar por você 🙏 Que Deus te abençoe com saúde e paz!',
+      '{nome}, mês de aniversário é tempo de agradecer a Deus pela sua vida! A {loja} celebra com você 🎂',
+      'Olá, {nome}! A {loja} lembra com carinho que este mês é especial para você. Que Nossa Senhora te cubra com o seu manto 🙏',
+      'Oi, {nome}! Feliz mês do seu aniversário! Que o Senhor renove as suas forças e ilumine os seus caminhos. Um abraço da {loja} 😊',
+      '{nome}, aniversariante do mês na {loja}! Tem alguma intenção que você queira que a gente reze neste mês tão especial?'
+    ] },
+    { key: 'pa-captar-niver', seg: 'paroquia', tipo: 'rel', nome: 'Qual é o seu aniversário?', desc: 'Pede só o dia e o mês (nunca o ano) a quem ainda não tem aniversário cadastrado', aud: AUD({ semNiver: true }), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Queremos lembrar do seu aniversário e rezar por você nesse dia 🙏 Me conta o *dia e o mês*? Por exemplo: 15/08.',
+      'Olá, {nome}, tudo bem? A {loja} reza pelos aniversariantes da comunidade. Qual é o *dia e o mês* do seu aniversário? Não precisa do ano 😉',
+      'Oi, {nome}! É sempre uma alegria ter você na nossa comunidade, e gostaríamos de lembrar desse dia tão especial na sua vida. Pode nos contar o *dia e o mês* do seu aniversário? 😊',
+      'Oi, {nome}! Estamos atualizando o cadastro dos paroquianos da {loja}. Pode me passar o *dia e o mês* do seu aniversário? É só para te dar os parabéns.',
+      'Olá, {nome}! A comunidade da {loja} gosta de celebrar a vida de cada um 🎂 Em que *dia e mês* você faz aniversário? Só o dia e o mês já está ótimo!'
+    ] },
+    { key: 'pa-pastoral', seg: 'paroquia', tipo: 'rel', nome: 'Convite para servir numa pastoral', desc: 'Convida a conhecer as pastorais e os movimentos da paróquia', aud: AUD(), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Você já pensou em servir em alguma pastoral? Temos lugar para os seus dons 🙏 Quer conhecer?',
+      'Olá, {nome}! Na {loja} temos várias pastorais e movimentos, e cada um faz a comunidade crescer. Posso te contar um pouco sobre eles?',
+      'Oi, {nome}, tudo bem? Servir é uma forma bonita de viver a fé. Se quiser participar de uma pastoral da {loja}, é só me dizer 😊',
+      'Olá, {nome}! A messe é grande e precisamos de você 🤝 Quer saber como participar das pastorais da {loja}?',
+      'Oi, {nome}! Toda pessoa tem um dom a oferecer. Tem alguma pastoral que você gostaria de conhecer melhor? Te ajudo a dar o primeiro passo.'
+    ] },
+    { key: 'pa-intencoes', seg: 'paroquia', tipo: 'rel', nome: 'Pedido de oração e intenções', desc: 'Oferece rezar pelas intenções de cada paroquiano', aud: AUD(), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Esta semana vamos rezar pelas intenções da nossa comunidade 🙏 Tem algum pedido que você queira confiar a nós?',
+      'Olá, {nome}, tudo bem? Na {loja}, ninguém reza sozinho. Se tiver uma intenção no coração, pode mandar por aqui que levaremos à oração.',
+      'Oi, {nome}! Como você e a sua família estão? Se quiser, pode nos contar uma intenção e vamos rezar por ela 😊',
+      'Olá, {nome}! A comunidade da {loja} está unida em oração. Quer que a gente reze por alguém ou por alguma situação especial?',
+      'Oi, {nome}! Passando para dizer que você está nas nossas orações. Se tiver um pedido especial, pode responder esta mensagem 🙏'
+    ] },
+    { key: 'pa-dizimistas', seg: 'paroquia', tipo: 'rel', nome: 'Agradecimento aos dizimistas', desc: 'Só agradece a quem está na pastoral Dizimistas: nunca cobra nem fala de valores', aud: AUD({ pastorais: ['dizimistas'] }), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. Queremos agradecer de coração por você fazer parte da Pastoral do Dízimo 🙏 A sua generosidade ajuda a comunidade a evangelizar.',
+      'Olá, {nome}! Obrigado por partilhar com a {loja}. Rezamos por você e pela sua família. Que Deus retribua em bênçãos!',
+      'Oi, {nome}, tudo bem? Passando só para dizer obrigado. Graças a pessoas como você, a {loja} segue servindo a quem mais precisa 😊',
+      'Olá, {nome}! A comunidade da {loja} é grata pela sua fidelidade e pelo seu carinho com a Igreja. Que o Senhor abençoe a sua casa 🙏',
+      'Oi, {nome}! Você faz a diferença na nossa comunidade. Obrigado por caminhar com a {loja}. Conte sempre com as nossas orações.'
+    ] },
+    { key: 'pa-instagram', seg: 'paroquia', tipo: 'rel', nome: 'Siga a paróquia no Instagram', desc: 'Convida a acompanhar o Instagram da paróquia', aud: AUD(), msgs: [
+      'Oi, {nome}! Aqui é da {loja}. A gente também está no Instagram, com avisos, fotos das celebrações e mensagens de fé. Segue a gente: {instagram} 🙏',
+      'Olá, {nome}! Quer acompanhar a vida da nossa comunidade? Siga a {loja} no Instagram: {instagram} 😊',
+      'Oi, {nome}, tudo bem? Postamos os avisos e os momentos da comunidade no nosso Instagram. Vem acompanhar: {instagram}',
+      '{nome}, sabia que a {loja} tem Instagram? É lá que publicamos primeiro as novidades da comunidade. É só seguir: {instagram}',
+      'Oi, {nome}! Ajude a levar a mensagem mais longe: siga a {loja} no Instagram e compartilhe com quem você ama. {instagram}'
+    ] },
+
+    /* Datas litúrgicas (no lugar das datas comerciais nas paróquias) */
+    { key: 'pa-cinzas', seg: 'paroquia', art: 'a', tipo: 'data', nome: 'Quarta-feira de Cinzas', alvo: y => soma(pascoa(y), -46), antes: 10, depois: 2, aud: AUD(), msgs: [
+      'Oi, {nome}! A Quaresma começa na Quarta-feira de Cinzas. É tempo de oração, jejum e caridade 🙏 Vamos viver esse caminho juntos na {loja}?',
+      'Olá, {nome}! A {loja} te convida para a celebração da Quarta-feira de Cinzas e para viver a Quaresma em comunidade.',
+      'Oi, {nome}, tudo bem? Estamos chegando à Quaresma, tempo de voltar o coração para Deus. Quer receber os horários das celebrações?',
+      'Olá, {nome}! "Convertei-vos e crede no Evangelho." Que esta Quaresma seja um tempo de graça para você e a sua família. Um abraço da {loja} 🙏',
+      'Oi, {nome}! A Quaresma é um convite a recomeçar. A comunidade da {loja} vai caminhar junto até a Páscoa. Vem com a gente?'
+    ] },
+    { key: 'pa-semana-santa', seg: 'paroquia', art: 'a', tipo: 'data', nome: 'Semana Santa', alvo: y => soma(pascoa(y), -7), antes: 7, depois: 4, aud: AUD(), msgs: [
+      'Oi, {nome}! A Semana Santa começa no Domingo de Ramos. A {loja} te convida a viver esses dias santos em comunidade 🙏',
+      'Olá, {nome}! Ramos, Ceia do Senhor, Paixão e Vigília Pascal: são os dias mais importantes da nossa fé. Quer receber a programação da {loja}?',
+      'Oi, {nome}, tudo bem? Vamos acompanhar Jesus nesta Semana Santa? Traga a sua família para as celebrações da {loja}.',
+      'Olá, {nome}! Na Semana Santa, a comunidade da {loja} se reúne para rezar e celebrar o amor de Cristo. Será uma alegria ter você com a gente.',
+      'Oi, {nome}! Que esta Semana Santa renove a sua fé e a sua esperança. Posso te mandar os horários das celebrações da {loja}?'
+    ] },
+    { key: 'pa-pascoa', seg: 'paroquia', art: 'a', tipo: 'data', nome: 'Páscoa', alvo: pascoa, antes: 2, depois: 7, aud: AUD(), msgs: [
+      'Feliz Páscoa, {nome}! Cristo ressuscitou, aleluia! 🙏 Que a alegria da Ressurreição encha a sua casa. Um abraço da {loja}.',
+      'Olá, {nome}! A {loja} deseja a você e à sua família uma Santa Páscoa, cheia de vida nova e esperança.',
+      'Oi, {nome}! Ele vive! Que a luz de Cristo ressuscitado ilumine os seus caminhos. Feliz Páscoa! ✨',
+      'Olá, {nome}! Neste tempo pascal, a comunidade da {loja} celebra a vitória da vida. Que a paz do Ressuscitado esteja com você 🙏',
+      'Oi, {nome}! Feliz Páscoa! Obrigado por fazer parte da nossa comunidade. Que esta alegria continue durante todo o tempo pascal 😊'
+    ] },
+    { key: 'pa-pentecostes', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Pentecostes', alvo: y => soma(pascoa(y), 49), antes: 10, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}! Pentecostes está chegando: vamos pedir juntos a força do Espírito Santo 🙏 A {loja} te espera para celebrar.',
+      'Olá, {nome}! "Vinde, Espírito Santo!" Que o Espírito renove a sua vida e a da sua família. Um abraço da {loja}.',
+      'Oi, {nome}, tudo bem? Na festa de Pentecostes, a comunidade da {loja} se reúne em oração. Quer receber os horários?',
+      'Olá, {nome}! Pentecostes é o aniversário da Igreja. Vamos celebrar juntos na {loja}? 🔥',
+      'Oi, {nome}! Que os dons do Espírito Santo encham o seu coração neste Pentecostes. Conte com as orações da {loja} 🙏'
+    ] },
+    { key: 'pa-corpus', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Corpus Christi', alvo: y => soma(pascoa(y), 60), antes: 7, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}! Em Corpus Christi celebramos Jesus presente na Eucaristia 🙏 A {loja} te convida para a missa e a procissão.',
+      'Olá, {nome}! Vamos juntos adorar o Senhor no Santíssimo Sacramento? Quer receber a programação de Corpus Christi da {loja}?',
+      'Oi, {nome}, tudo bem? Corpus Christi está chegando e precisamos de mãos para preparar os tapetes. Quer ajudar a comunidade?',
+      'Olá, {nome}! Na festa de Corpus Christi, a {loja} sai às ruas com Jesus Eucarístico. Será uma alegria caminhar com você.',
+      'Oi, {nome}! Que Jesus Eucarístico abençoe você e a sua família neste Corpus Christi. Um abraço da comunidade da {loja} 🙏'
+    ] },
+    { key: 'pa-maes', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Dia das Mães', alvo: y => nthDow(y, 5, 0, 2), antes: 10, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}! No Dia das Mães, a {loja} reza por todas as mães da nossa comunidade 💐 Que Nossa Senhora as proteja sempre.',
+      'Olá, {nome}! Que Maria, Mãe de Jesus, abençoe a sua mãe e todas as mães da sua família. Feliz Dia das Mães! 🙏',
+      'Oi, {nome}, tudo bem? No domingo das mães, vamos agradecer juntos a Deus pelo dom da vida. Vem celebrar na {loja}?',
+      'Olá, {nome}! Um carinho da {loja} para as mães da sua casa. E para quem já tem a mãe no céu, as nossas orações 💐',
+      'Oi, {nome}! Feliz Dia das Mães! Tem alguma mãe que você queira que a comunidade da {loja} lembre na oração?'
+    ] },
+    { key: 'pa-pais', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Dia dos Pais', alvo: y => nthDow(y, 8, 0, 2), antes: 10, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}! No Dia dos Pais, a {loja} reza por todos os pais da nossa comunidade 🙏 Que São José seja o seu modelo e protetor.',
+      'Olá, {nome}! Que Deus abençoe o seu pai e todos os pais da sua família. Feliz Dia dos Pais!',
+      'Oi, {nome}, tudo bem? No domingo dos pais, vamos agradecer juntos a Deus por eles. Vem celebrar na {loja}?',
+      'Olá, {nome}! Um abraço da {loja} para os pais da sua casa. E para quem já tem o pai no céu, as nossas orações 🙏',
+      'Oi, {nome}! Feliz Dia dos Pais! Tem algum pai que você queira que a comunidade da {loja} lembre na oração?'
+    ] },
+    { key: 'pa-aparecida', seg: 'paroquia', art: 'a', tipo: 'data', nome: 'Nossa Senhora Aparecida', alvo: y => d(y, 10, 12), antes: 7, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}! Dia 12 é dia da nossa Padroeira, Nossa Senhora Aparecida 🙏 A {loja} te convida para celebrar com a gente.',
+      'Olá, {nome}! Que Nossa Senhora Aparecida, Rainha e Padroeira do Brasil, cubra você e a sua família com o seu manto.',
+      'Oi, {nome}, tudo bem? Vamos juntos honrar a Mãe Aparecida? Quer receber os horários das celebrações da {loja}?',
+      'Olá, {nome}! No dia de Nossa Senhora Aparecida, a {loja} reza também pelas crianças da nossa comunidade 💙',
+      'Oi, {nome}! Salve, Rainha! Que a Mãe Aparecida interceda por você. Um abraço da comunidade da {loja} 🙏'
+    ] },
+    { key: 'pa-finados', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Dia de Finados', alvo: y => d(y, 11, 2), antes: 5, depois: 0, aud: AUD(), msgs: [
+      'Oi, {nome}. No Dia de Finados, a {loja} reza por todos os que já partiram para a casa do Pai 🙏 Você está nas nossas orações.',
+      'Olá, {nome}. Se quiser, pode nos mandar o nome de alguém querido que já partiu, e vamos lembrá-lo na oração da comunidade.',
+      'Oi, {nome}. "Eu sou a ressurreição e a vida." Que a esperança em Cristo console o seu coração neste Dia de Finados.',
+      'Olá, {nome}. A comunidade da {loja} vai rezar pelos falecidos. Quer receber os horários das missas de Finados?',
+      'Oi, {nome}. Lembrar de quem amamos é também um gesto de fé. Conte com as orações e o carinho da {loja} 🙏'
+    ] },
+    { key: 'pa-advento', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Advento', alvo: y => { const x = d(y, 12, 24); x.setDate(24 - x.getDay() - 21); return x; }, antes: 7, depois: 3, aud: AUD(), msgs: [
+      'Oi, {nome}! O Advento está começando: tempo de preparar o coração para o Natal de Jesus 🕯️ Vamos viver juntos na {loja}?',
+      'Olá, {nome}! Quatro semanas de espera e esperança. Que este Advento traga paz para você e a sua família. Um abraço da {loja}.',
+      'Oi, {nome}, tudo bem? No Advento, a comunidade da {loja} reza e se prepara para o Natal. Quer receber a programação?',
+      'Olá, {nome}! Já acendeu a primeira vela da coroa do Advento? Que a luz de Cristo cresça na sua casa a cada semana 🕯️',
+      'Oi, {nome}! Vem, Senhor Jesus! Que este Advento seja um tempo de oração e de gestos de caridade. Conte com a {loja} 🙏'
+    ] },
+    { key: 'pa-natal', seg: 'paroquia', art: 'o', tipo: 'data', nome: 'Natal', alvo: y => d(y, 12, 25), antes: 10, depois: 1, aud: AUD(), msgs: [
+      'Oi, {nome}! O Natal de Jesus está chegando 🎄 A {loja} te convida a celebrar o nascimento do Salvador em comunidade.',
+      'Olá, {nome}! Que o Menino Jesus nasça no seu coração e na sua casa. Feliz e Santo Natal! Um abraço da {loja} 🙏',
+      'Oi, {nome}, tudo bem? Quer receber os horários das missas de Natal da {loja}? Vai ser uma alegria celebrar com você e a sua família.',
+      'Olá, {nome}! Neste Natal, a comunidade da {loja} reza por você. Que a paz de Cristo encha o seu lar ✨',
+      'Oi, {nome}! Feliz Natal! Obrigado por caminhar com a nossa comunidade neste ano. Que Deus abençoe você e todos os seus 🎄'
+    ] },
+    { key: 'pa-ano-novo', seg: 'paroquia', art: 'a', tipo: 'data', nome: 'Santa Maria, Mãe de Deus (Ano Novo)', alvo: y => d(y, 1, 1), antes: 5, depois: 1, aud: AUD(), msgs: [
+      'Oi, {nome}! A {loja} deseja um Ano Novo abençoado, colocado nas mãos de Maria, Mãe de Deus 🙏',
+      'Olá, {nome}! "O Senhor te abençoe e te guarde." Que o novo ano seja cheio de paz para você e a sua família.',
+      'Oi, {nome}, tudo bem? Vamos começar o ano agradecendo a Deus? A comunidade da {loja} te espera para celebrar.',
+      'Olá, {nome}! Obrigado por fazer parte da nossa comunidade este ano. Feliz Ano Novo, com fé e esperança! ✨',
+      'Oi, {nome}! No primeiro dia do ano celebramos Santa Maria, Mãe de Deus, e rezamos pela paz. Que ela caminhe com você em cada dia 🙏'
     ] }
   ];
 

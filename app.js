@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.95.0', data: '18/12/2026' };
+const APP_VERSION = { num: '1.96.0', data: '18/12/2026' };
 const NOVIDADES = [
+  'Paróquia Assistida: modelos de campanha católicos (boas-vindas, sentimos sua falta, festa do padroeiro, dizimistas, intenções de oração) e datas litúrgicas (Quaresma, Semana Santa, Páscoa, Pentecostes, Corpus Christi, Aparecida, Finados, Advento, Natal); a IA das campanhas segue regras pastorais.',
   'Paróquia Assistida: versão para paróquias católicas, com paroquianos, pastorais e movimentos (várias por pessoa) e o grupo Dizimistas.',
   'No computador, o botão de enviar abre direto o WhatsApp Web, numa aba ao lado.',
   'Fraternidade Viva: botão de pagamento com chamada mais persuasiva.',
@@ -1688,7 +1689,7 @@ function infoModelo() {
     <p class="msg small">${esc(textoEstimativa(e))}</p>
     <p class="small"><b>Período:</b> ${p ? `de ${fmtD(p.inicioIdeal)} a ${fmtD(p.fim)}${p.ano !== new Date().getFullYear() ? ' de ' + p.ano : ''}` : 'começa hoje, sem data para terminar'}</p>
     <p class="small"><b>As ${m.msgs.length} mensagens:</b></p>
-    <ol class="modmsgs">${m.msgs.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+    <ol class="modmsgs noVoc">${m.msgs.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
 }
 function criarDeModelo(key) {
   const m = MODELOS().find(x => x.key === key); if (!m) return;
@@ -1717,7 +1718,7 @@ function renderDatas() {
   const box = $('#datasLista'); if (!box) return;
   if (desligado('datas')) { $('#datasCard').classList.add('hide'); return; }
   S.tplDismiss = S.tplDismiss || {};
-  const itens = MODELOS().filter(m => m.tipo === 'data').map(m => ({ m, p: window.CA_periodoModelo(m) })).filter(({ m, p }) => {
+  const itens = MODELOS().filter(m => m.tipo === 'data' && (!window.CA_segModeloOk || window.CA_segModeloOk(m))).map(m => ({ m, p: window.CA_periodoModelo(m) })).filter(({ m, p }) => {
     if (!p) return false;
     const k = m.key + '-' + p.ano;
     if (S.tplDismiss[k] || S.campaigns.some(c => c.tpl === k && !c.descartada)) return false;
@@ -1726,7 +1727,7 @@ function renderDatas() {
   $('#datasCard').classList.toggle('hide', !itens.length);
   box.innerHTML = itens.map(({ m, p }) => {
     const falta = diasAte(p.alvo);
-    const txt = falta > 0 ? `Faltam ${falta} dia(s) para ${m.nome === 'Black Friday' ? 'a' : 'o'} ${m.nome} (${fmtD(p.alvo)}).` : falta === 0 ? `Hoje é ${m.nome}!` : `${m.nome} em andamento.`;
+    const txt = falta > 0 ? `Faltam ${falta} dia(s) para ${m.art || (m.nome === 'Black Friday' ? 'a' : 'o')} ${m.nome} (${fmtD(p.alvo)}).` : falta === 0 ? `Hoje é ${m.nome}!` : `${m.nome} em andamento.`;
     return `<div class="it"><div class="t"><b>📅 ${esc(m.nome)}</b><small>${esc(txt)} Campanha pronta com 5 mensagens.</small></div><button class="primary" data-modelo="${m.key}">Criar</button><button class="x" title="Agora não" data-tpldismiss="${m.key}-${p.ano}">✕</button></div>`;
   }).join('');
 }

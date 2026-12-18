@@ -19,7 +19,7 @@
     paroquia: { nome: 'Paróquia católica (Paróquia Assistida)', slogan: 'Quem é lembrado, se sente em casa.', marca: ['Paróquia', 'Assistida'], sigla: 'PA',
       voc: { cliente: ['paroquiano', 'paroquianos'], contato: ['paroquiano', 'paroquianos'], loja: ['paróquia', 'paróquias'], dono: ['gestor', 'gestores'], funcionario: ['operador', 'operadores'] },
       grupos: { novos: 'Novos paroquianos', frequentes: 'Participantes ativos', sumidos: 'Afastados', outros: 'Outros' },
-      troca: [['Frequentes', 'Participantes ativos'], ['Sumidos', 'Afastados'], ['frequentes', 'participantes ativos'], ['sumidos', 'afastados']] },
+      troca: [['Datas comerciais', 'Datas litúrgicas'], ['datas comerciais', 'datas litúrgicas'], ['Frequentes', 'Participantes ativos'], ['Sumidos', 'Afastados'], ['frequentes', 'participantes ativos'], ['sumidos', 'afastados']] },
     ong: { nome: 'ONG / projeto social', slogan: 'Quem é lembrado, se sente parte.',
       voc: { cliente: ['contato', 'contatos'], loja: ['organização', 'organizações'], dono: ['coordenador', 'coordenadores'], funcionario: ['voluntário', 'voluntários'] } },
     publico: { nome: 'Órgão público / município', slogan: 'Quem é lembrado, é bem atendido.',
@@ -32,13 +32,16 @@
   // Modelos gerais que servem fora do comércio (os textos não falam de compra, oferta nem loja).
   const MODELOS_NEUTROS = ['reconquista', 'pascoa', 'maes', 'pais', 'criancas', 'ano-novo'];
   Object.keys(SEG).forEach(k => { if (k !== 'comercio') Object.assign(SEG[k], { fora: FORA, modelos: MODELOS_NEUTROS }); });
+  // 1.96.0: a paróquia tem modelos próprios (m.seg 'paroquia' em modelos.js) e datas litúrgicas no lugar das comerciais,
+  // por isso o aviso de datas ('datas') continua ligado e nenhum modelo geral do comércio aparece.
+  SEG.paroquia.fora = FORA.filter(k => k !== 'datas'); SEG.paroquia.modelos = [];
   window.CA_SEGMENTOS = SEG;
 
   const atual = () => { const r = (((window.CA_ACCESS || {}).loja || {}).recursos) || {}; return SEG[r.segmento] ? r.segmento : 'comercio'; };
   window.CA_segmento = atual;
   window.CA_seg = () => SEG[atual()];
   window.CA_segFora = k => (SEG[atual()].fora || []).includes(k);
-  window.CA_segModeloOk = m => { const s = SEG[atual()]; return !s.modelos || !m || (!m.ramo && s.modelos.includes(m.key)); };
+  window.CA_segModeloOk = m => { const s = SEG[atual()]; if (m && m.seg) return m.seg === atual(); return !s.modelos || !m || (!m.ramo && s.modelos.includes(m.key)); };
 
   /* ---------- Troca de palavras na interface ---------- */
   const ORIG = { contato: ['contato', 'contatos'], cliente: ['cliente', 'clientes'], loja: ['loja', 'lojas'], dono: ['dono', 'donos'], funcionario: ['funcionário', 'funcionários'] };

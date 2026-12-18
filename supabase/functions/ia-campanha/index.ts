@@ -18,7 +18,17 @@ const falha = (e: string, x: Record<string, unknown> = {}) => { console.log('ia-
 const limpa = (t: unknown, n: number) => String(t ?? '').replace(/\r/g, '').trim().slice(0, n);
 
 const RAMOS: Record<string, string> = { farmacia: 'farmácia / drogaria (nunca cite, indique ou promova medicamentos, nem prometa cura ou resultado de saúde; respeite as regras da Anvisa sobre propaganda de medicamentos; fale de atendimento, entrega, horários, cuidado e produtos de higiene e beleza)', odonto: 'clínica dentária / consultório odontológico (sem promessas de resultado de tratamento, sem preço, respeitando o Código de Ética Odontológica)', hotelaria: 'hotel ou pousada (hotelaria)', auto_center: 'auto center / oficina mecânica', otica: 'ótica', pet: 'pet shop / veterinária', beleza: 'beleza e bem-estar (salão, barbearia, estética)', salao: 'beleza e bem-estar (salão, barbearia, estética)', clinica: 'beleza e bem-estar (clínica, estética)', roupas: 'loja de roupas e calçados', academia: 'academia', alimentacao: 'confeitaria / alimentação', supermercado: 'supermercado / mercado de bairro', educacao: 'escola / curso', servicos: 'profissional liberal / serviços' };
-const SEGS: Record<string, string> = { igreja: 'igreja / comunidade religiosa (os contatos são fiéis; nada de venda)', ong: 'ONG / projeto social (contatos são apoiadores, voluntários ou atendidos; nada de venda)', publico: 'órgão público (comunicação institucional, sem promoção pessoal nem política; nada de venda)', outros: 'organização (escola, clínica, associação)' };
+const SEGS: Record<string, string> = { igreja: 'igreja / comunidade religiosa (os contatos são fiéis; nada de venda)', ong: 'ONG / projeto social (contatos são apoiadores, voluntários ou atendidos; nada de venda)', publico: 'órgão público (comunicação institucional, sem promoção pessoal nem política; nada de venda)', outros: 'organização (escola, clínica, associação)', paroquia: 'paróquia católica (os contatos são paroquianos; {loja} é o nome da paróquia; nada de venda)' };
+// 1.96.0: regras pastorais da Paróquia Assistida (pedido do Marcos em 18/12/2026)
+const REGRAS_PAROQUIA = `
+Regras pastorais (esta organização é uma paróquia católica):
+- Fale como alguém da comunidade paroquial falando com um paroquiano: acolhedor, fraterno, sereno. Pode usar expressões de fé simples ("Deus te abençoe", "rezamos por você"), sem exagero e sem sermão.
+- Respeite a fé e a doutrina católica: não invente orações, dogmas, indulgências, milagres nem promessas espirituais; ao citar a Bíblia, só versículos conhecidos e com a referência certa, ou nenhum.
+- DÍZIMO E OFERTAS: nunca peça, cobre, lembre de pagar ou fale de valores, datas de pagamento ou atrasos. Com dizimistas, só agradeça e reze por eles. Nada de culpa, ameaça ou barganha espiritual ("se contribuir, Deus vai te dar").
+- Com quem se afastou: carinho e porta aberta, sem cobrança e sem fazer a pessoa se sentir culpada.
+- Não invente horários, datas, locais, nomes de padres ou santos padroeiros que não estejam no objetivo.
+- Nada de política partidária, nem de críticas a outras religiões ou pessoas.
+- Use "paróquia" ou "comunidade", nunca "loja", "cliente", "compra" ou "oferta".`;
 
 function regras(loja: string, ramo: string, seg: string) {
   return `Você escreve mensagens de WhatsApp em português do Brasil para o Cliente Assistido, um app em que uma pessoa da loja envia, uma a uma e manualmente, mensagens de relacionamento para clientes que já conhecem a loja.
@@ -91,7 +101,7 @@ Deno.serve(async (req) => {
   const nome = limpa(body.nome, 120), objetivo = limpa(body.objetivo, 1500);
   if (objetivo.length < 15) return falha('sem_objetivo');
   const atuais: string[] = (Array.isArray(body.versoes) ? body.versoes : []).slice(0, 10).map((x: unknown) => limpa(x, 700));
-  const sistema = regras(limpa(loja.name, 80), RAMOS[loja.ramo] || '', SEGS[rec.segmento] || '');
+  const sistema = regras(limpa(loja.name, 80), rec.segmento === 'paroquia' ? '' : (RAMOS[loja.ramo] || ''), SEGS[rec.segmento] || '') + (rec.segmento === 'paroquia' ? REGRAS_PAROQUIA : '');
   let pedido: string;
   if (modo === 'todas') {
     pedido = `Campanha: "${nome || 'sem nome'}".\nObjetivo e contexto escritos pela loja:\n${objetivo}\n\nEscreva 5 versões DIFERENTES da mensagem (mesma ideia, jeitos diferentes de dizer: muda a abertura, a ordem e o convite final), para o envio não ficar repetido.\nResponda só com JSON, sem nada antes ou depois: {"versoes": ["...", "...", "...", "...", "..."]}`;
