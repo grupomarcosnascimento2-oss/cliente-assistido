@@ -32,7 +32,12 @@
     ['vicentinos', 'Vicentinos (SSVP)'],
     ['idosa', 'Pastoral da Pessoa Idosa']
   ];
-  const lista = () => { const r = (((window.CA_ACCESS || {}).loja || {}).recursos || {}).pastorais; return Array.isArray(r) && r.length ? r : PADRAO; };
+  // 1.98.0: a própria paróquia cuida da lista (Mais → ⛪ Pastorais e movimentos), guardada em S.pastorais e no backup;
+  // sem lista própria vale stores.recursos.pastorais (admin) e, por fim, a lista padrão.
+  const lista = () => {
+    if (typeof S !== 'undefined' && Array.isArray(S.pastorais) && S.pastorais.length) return S.pastorais;
+    const r = (((window.CA_ACCESS || {}).loja || {}).recursos || {}).pastorais; return Array.isArray(r) && r.length ? r : PADRAO;
+  };
   Object.defineProperty(window, 'CA_PASTORAIS', { get: lista, configurable: true });
   window.CA_pastNome = id => { const p = lista().find(x => x[0] === id); return p ? p[1] : id; };
   const eh = () => !!(window.CA_segmento && window.CA_segmento() === 'paroquia');
@@ -49,8 +54,57 @@
       const fg = document.getElementById('filtroGrupo'); if (fg) { const v = fg.value || 'todos'; fg.innerHTML = groupOptions(v, true); fg.value = v; }
       const bg = document.getElementById('bulkGrp'); if (bg) { const v = bg.value || 'frequentes'; bg.innerHTML = groupOptions(v); bg.value = v; }
     }
+    const pc = document.getElementById('pastCard'); if (pc) { pc.classList.remove('hide'); editor(); }
     if (typeof renderAll === 'function') try { renderAll(); } catch (e) { /* app ainda carregando */ }
   };
+
+  /* ---------- 1.98.0: cadastro das pastorais pela própria paróquia ----------
+     Renomear, incluir e tirar. Dizimistas fica sempre (decisão do Marcos: o dízimo é só esse grupo).
+     Tirar uma pastoral tira também dos paroquianos que estavam nela (depois de confirmar). */
+  const slug = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'p';
+  function gravarLista(nova, msg) {
+    S.pastorais = nova; save(); window.CA_parIniciar();
+    if (msg && typeof showMsg === 'function') showMsg('#pastMsg', msg);
+  }
+  function editor() {
+    const box = document.getElementById('pastEdit'); if (!box) return;
+    const conta = {}; (S.contacts || []).forEach(c => { if (!c.excluded) (c.pastorais || []).forEach(p => { conta[p] = (conta[p] || 0) + 1; }); });
+    box.innerHTML = `<p class="mut small">Ajuste os nomes do jeito que a sua paróquia chama, inclua o que faltar e tire o que não existe aí. O grupo Dizimistas fica sempre, sem valores.</p>
+      <div class="pastEdLista">${lista().map(([k, v]) => `<div class="row pastEdIt"><input type="text" maxlength="80" value="${esc2(v)}" data-pe="${esc2(k)}" aria-label="Nome da pastoral">
+        <small class="mut">${conta[k] || 0}</small>${k === 'dizimistas' ? '<span class="pastFixa" title="Fica sempre">🔒</span>' : `<button class="x" title="Tirar" aria-label="Tirar ${esc2(v)}" data-pex="${esc2(k)}">✕</button>`}</div>`).join('')}</div>
+      <div class="row"><input type="text" id="pastNovo" maxlength="80" placeholder="Nova pastoral ou movimento"><button id="pastAdd">Incluir</button></div>
+      <div class="row"><button class="primary" id="pastSalvar">Salvar nomes</button><button id="pastPadrao">Voltar à lista padrão</button></div>
+      <p class="msg small" id="pastMsg"></p>`;
+  }
+  document.addEventListener('click', e => {
+    if (!eh() || !e.target.closest('#pastEdit')) return;
+    if (e.target.closest('#pastAdd')) {
+      const nome = document.getElementById('pastNovo').value.trim(); if (!nome) return;
+      const l = lista().slice();
+      if (l.some(([, v]) => v.toLowerCase() === nome.toLowerCase())) { alert('Essa pastoral já está na lista.'); return; }
+      let id = slug(nome); while (l.some(([k]) => k === id)) id += '-' + Math.random().toString(36).slice(2, 4);
+      l.push([id, nome]); gravarLista(l, `"${nome}" incluída.`); return;
+    }
+    const x = e.target.closest('[data-pex]');
+    if (x) {
+      const id = x.dataset.pex, n = S.contacts.filter(c => (c.pastorais || []).includes(id)).length;
+      if (!confirm(`Tirar "${window.CA_pastNome(id)}" da lista?${n ? `\n\n${n} paroquiano(s) estão nela e vão sair dela.` : ''}`)) return;
+      S.contacts.forEach(c => { if ((c.pastorais || []).includes(id)) c.pastorais = c.pastorais.filter(p => p !== id); });
+      gravarLista(lista().filter(([k]) => k !== id), 'Pastoral retirada.'); return;
+    }
+    if (e.target.closest('#pastSalvar')) {
+      const nomes = {}; document.querySelectorAll('#pastEdit [data-pe]').forEach(i => { nomes[i.dataset.pe] = i.value.trim(); });
+      if (Object.values(nomes).some(v => !v)) { alert('Nenhum nome pode ficar vazio.'); return; }
+      gravarLista(lista().map(([k, v]) => [k, nomes[k] || v]), 'Nomes salvos.'); return;
+    }
+    if (e.target.closest('#pastPadrao')) {
+      if (!confirm('Voltar à lista padrão? Os nomes que você mudou voltam ao original; pastorais incluídas por você saem da lista (e dos paroquianos).')) return;
+      const ok = new Set(PADRAO.map(p => p[0]));
+      S.contacts.forEach(c => { if (c.pastorais) c.pastorais = c.pastorais.filter(p => ok.has(p)); });
+      gravarLista(PADRAO.map(p => p.slice()), 'Lista padrão de volta.');
+    }
+  });
+  document.addEventListener('toggle', e => { if (e.target && e.target.id === 'pastCard' && e.target.open && eh()) editor(); }, true);
 
   // Janela para escolher as pastorais de um paroquiano
   function janela(c) {

@@ -1221,3 +1221,6 @@ body:not([data-segmento="paroquia"]) .soParoquia{display:none!important}
 .pastLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:55vh;overflow:auto;margin:10px 0}
 .pastLista .ckl{padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;align-items:center}
 .pastLista .ckl.on{border-color:#0A8F52;background:rgba(10,143,82,.08)}
+
+/* 1.98.0: cadastro das pastorais (Mais → ⛪ Pastorais e movimentos) */
+.pastEdIt{gap:6px;align-items:center;margin:4px 0}.pastEdIt input{flex:1;min-width:0}.pastEdIt small{min-width:22px;text-align:right}.pastFixa{width:32px;text-align:center}

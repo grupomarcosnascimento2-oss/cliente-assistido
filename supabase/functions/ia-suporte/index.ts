@@ -261,11 +261,24 @@ Como responder:
 - Nunca peça senha, código ou dados de cartão. Responda só com o texto da resposta.`;
 }
 
-function sistema(ctx: { papel: string; loja: string; ramo: string; recursos: string[]; tela: string }) {
+// 1.98.0: Paróquia Assistida (segmento 'paroquia'): o mesmo app, com outros nomes e recursos próprios.
+const MANUAL_PA = `
+PARÓQUIA ASSISTIDA (esta organização é uma PARÓQUIA CATÓLICA: o app se chama Paróquia Assistida)
+- Nomes na tela: contatos/clientes = paroquianos; loja = paróquia; dono = gestor (perfil Gestão: vê tudo, o painel, cria e aprova campanhas); funcionário = operador (perfil Operação: envia). Grupos: Novos paroquianos, Participantes ativos, Afastados e Outros. Datas comerciais = Datas litúrgicas.
+- Pastorais e movimentos: em Paroquianos, o botão ⛪ de cada pessoa marca as pastorais de que ela participa (pode ser mais de uma). Há filtro por pastoral, ação em massa (escolher pessoas, pastoral, Incluir ou Tirar) e, na campanha, o público pode ser só de algumas pastorais.
+- Cadastro das pastorais: Mais → ⛪ Pastorais e movimentos (só o gestor). Dá para mudar os nomes (Salvar nomes), incluir uma nova (Incluir), tirar uma (✕; quem estava nela sai dela) e Voltar à lista padrão. O grupo Dizimistas fica sempre.
+- Dízimo: é só o grupo Dizimistas. O app NÃO guarda valor, data de pagamento nem controle de dízimo, e as mensagens nunca cobram: o modelo "Agradecimento aos dizimistas" só agradece.
+- Datas especiais: em Paroquianos, 💍 = data do casamento e 🕊️ = data do batismo (dia/mês ou dia/mês/ano). No dia, a tela Hoje mostra o cartão "Datas especiais" com Enviar, e as datas dos próximos 7 dias. As mensagens se ajustam na aba Campanha → 💍 Mensagens das datas especiais.
+- Afastados: a tela Hoje mostra quantos paroquianos estão no grupo Afastados e cria, num toque, a campanha "Sentimos sua falta" (carinho, sem cobrança). O ✕ esconde o lembrete por 30 dias.
+- Modelos prontos (aba Campanha → modelos): Relacionamento (primeiro oi, boas-vindas ao novo paroquiano, sentimos sua falta, convite para missa ou evento, festa do padroeiro, aniversariantes do mês, qual é o seu aniversário, convite para servir numa pastoral, pedido de oração e intenções, agradecimento aos dizimistas, Instagram da paróquia) e Datas litúrgicas (Quarta-feira de Cinzas, Semana Santa, Páscoa, Pentecostes, Corpus Christi, Dia das Mães, Dia dos Pais, Nossa Senhora Aparecida, Finados, Advento, Natal, Santa Maria Mãe de Deus), com as datas calculadas sozinhas a cada ano. Os convites não trazem dia nem horário: a paróquia completa ao revisar.
+- A IA das campanhas segue regras pastorais (acolher, convidar e agradecer; nunca cobrar dízimo; sem culpa a quem se afastou; não inventa horário, local nem padroeiro).
+- Nas respostas, use os nomes da paróquia (paroquiano, paróquia, gestor, operador), não loja nem cliente.`;
+
+function sistema(ctx: { papel: string; loja: string; ramo: string; recursos: string[]; tela: string; paroquia?: boolean }) {
   return `Você é a assistente de suporte do aplicativo Cliente Assistido (CA). Responda dúvidas de USO do aplicativo, com base SOMENTE no manual abaixo.
 Quem pergunta: papel "${ctx.papel}"${ctx.loja ? `, da loja "${ctx.loja}"` : ''}${ctx.ramo ? ` (ramo: ${ctx.ramo})` : ''}. Funcionalidades extras ligadas para a loja: ${ctx.recursos.length ? ctx.recursos.join(', ') : 'nenhuma'}. Aba aberta agora: ${ctx.tela || 'não informada'}.
 
-${MANUAL}
+${MANUAL}${ctx.paroquia ? MANUAL_PA : ''}
 
 Como responder:
 - Português do Brasil, simples, gentil e direto, para quem não entende de tecnologia. Fale por "você".
@@ -329,7 +342,7 @@ Deno.serve(async (req) => {
   if (/^[0-9a-f-]{36}$/i.test(storeId)) { const r = await admin.from('stores').select('name,ramo,recursos').eq('id', storeId).maybeSingle(); loja = r.data; }
   const rec = (loja?.recursos?.on || []) as string[];
   const NOMES: Record<string, string> = { wa_api: 'envio automático pela API oficial', ia_campanha: 'IA nas campanhas', treino: 'curso Cliente Encantado', venc_km: 'vencimento por km', contrato_digital: 'contrato digital', avancado: 'módulo avançado do Cliente Encantado' };
-  const ctx = { papel: eu.role, loja: limpa(loja?.name, 80), ramo: RAMOS[loja?.ramo] || '', recursos: rec.map(k => NOMES[k]).filter(Boolean), tela: limpa(body.tela, 30) };
+  const ctx = { papel: eu.role, loja: limpa(loja?.name, 80), ramo: RAMOS[loja?.ramo] || '', recursos: rec.map(k => NOMES[k]).filter(Boolean), tela: limpa(body.tela, 30), paroquia: (loja?.recursos || {}).segmento === 'paroquia' };
 
   const hist = (Array.isArray(body.historico) ? body.historico : []).slice(-4);
   const msgs: { role: string; content: string }[] = [];

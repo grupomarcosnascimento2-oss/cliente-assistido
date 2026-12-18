@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.97.0', data: '18/12/2026' };
+const APP_VERSION = { num: '1.98.0', data: '18/12/2026' };
 const NOVIDADES = [
+  'Paróquia Assistida: a própria paróquia ajusta a lista de pastorais e movimentos em Mais → ⛪ Pastorais e movimentos (renomear, incluir e tirar); a Ajuda com IA conhece a Paróquia Assistida.',
   'Paróquia Assistida: datas de casamento e de batismo em cada paroquiano (💍 e 🕊️), com mensagem pronta no dia, e lembrete para cuidar dos afastados.',
   'Paróquia Assistida: modelos de campanha católicos (boas-vindas, sentimos sua falta, festa do padroeiro, dizimistas, intenções de oração) e datas litúrgicas (Quaresma, Semana Santa, Páscoa, Pentecostes, Corpus Christi, Aparecida, Finados, Advento, Natal); a IA das campanhas segue regras pastorais.',
   'Paróquia Assistida: versão para paróquias católicas, com paroquianos, pastorais e movimentos (várias por pessoa) e o grupo Dizimistas.',
