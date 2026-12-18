@@ -55,6 +55,14 @@
       "destination": "/fraternidade-viva/opcao6/index.html"
     },
     {
+      "source": "/paroquia",
+      "destination": "/paroquia-assistida/index.html"
+    },
+    {
+      "source": "/paroquia/",
+      "destination": "/paroquia-assistida/index.html"
+    },
+    {
       "source": "/parceria",
       "destination": "/parceria/index.html"
     },

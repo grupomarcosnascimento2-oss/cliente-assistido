@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.98.0', data: '18/12/2026' };
+const APP_VERSION = { num: '1.99.0', data: '18/12/2026' };
 const NOVIDADES = [
+  'Paróquia Assistida: campanha nova já vem com textos de paróquia, o filtro de compras sai do público e o aviso dos afastados ficou mais legível.',
   'Paróquia Assistida: a própria paróquia ajusta a lista de pastorais e movimentos em Mais → ⛪ Pastorais e movimentos (renomear, incluir e tirar); a Ajuda com IA conhece a Paróquia Assistida.',
   'Paróquia Assistida: datas de casamento e de batismo em cada paroquiano (💍 e 🕊️), com mensagem pronta no dia, e lembrete para cuidar dos afastados.',
   'Paróquia Assistida: modelos de campanha católicos (boas-vindas, sentimos sua falta, festa do padroeiro, dizimistas, intenções de oração) e datas litúrgicas (Quaresma, Semana Santa, Páscoa, Pentecostes, Corpus Christi, Aparecida, Finados, Advento, Natal); a IA das campanhas segue regras pastorais.',
@@ -294,6 +295,15 @@ const DEFAULT_MSGS = [
   '{nome}, tudo certo por aí? A equipe da {loja} manda um abraço. Se precisar de alguma coisa, é só chamar aqui. 💚',
   'Olá, {nome}! Aqui é da {loja}. Obrigado por ser nosso cliente. Qualquer novidade, a gente avisa você por aqui. 😉'
 ];
+// 1.99.0: na Paróquia Assistida a campanha nova vem com textos de paróquia (os de cima falam em cliente e novidades).
+const DEFAULT_MSGS_PA = [
+  'Oi, {nome}! Aqui é da {loja}. Passando para saber como você está e dizer que você é sempre bem-vindo(a) na nossa comunidade. 🙏',
+  'Olá, {nome}, tudo bem? Aqui é da {loja}. Faz um tempinho que não conversamos. Como você está?',
+  'Oi, {nome}! A {loja} lembrou de você hoje, com carinho. Conte sempre com a nossa comunidade.',
+  '{nome}, tudo certo por aí? A {loja} manda um abraço e reza por você e pela sua família. 🙏',
+  'Olá, {nome}! Aqui é da {loja}. Obrigado por fazer parte da nossa comunidade. Que Deus abençoe a sua semana!'
+];
+const msgsPadrao = () => (ehParoquia() ? DEFAULT_MSGS_PA : DEFAULT_MSGS).slice();
 // Textos padrão até a 1.20.2 (3 versões e 2 em branco). Campanha que ainda está com eles exatamente assim recebe as 5 novas.
 const OLD_MSGS = [
   'Oi, {nome}! Aqui é da nossa loja. Passando para saber como você está e agradecer a confiança. Salva nosso número para receber as novidades! 😊',
@@ -309,7 +319,7 @@ const hojeISO = () => diaLocal();
 let ultimoIdCamp = 0; // garante id único mesmo com duas campanhas criadas no mesmo milissegundo
 function novaCamp(nome) {
   ultimoIdCamp = Math.max(Date.now(), ultimoIdCamp + 1);
-  return { id: ultimoIdCamp, name: nome || '', msgs: DEFAULT_MSGS.slice(), aud: { groups: ['todos'], status: 'todos', compraDias: 0, semContatoDias: 0, niverMes: false }, inicio: hojeISO(), fim: '', ended: '', created: hojeISO(), upd: new Date().toISOString() };
+  return { id: ultimoIdCamp, name: nome || '', msgs: msgsPadrao(), aud: { groups: ['todos'], status: 'todos', compraDias: 0, semContatoDias: 0, niverMes: false }, inicio: hojeISO(), fim: '', ended: '', created: hojeISO(), upd: new Date().toISOString() };
 }
 // Toda alteração de campanha grava a hora (upd): o backup junta as campanhas de vários aparelhos pela mais recente.
 function tocarCamp(c) { c.upd = new Date().toISOString(); delete c.padrao; }
@@ -1406,7 +1416,13 @@ document.addEventListener('click', e => {
   save(); renderAll();
 });
 
-function renderAll() { aplicarPacote(); renderVenc(); autoGroups(); renderKPIs(); renderRevisao(); renderContatos(); renderHoje(); renderPendingDDD(); renderNiver(); if (window.CA_parRender) window.CA_parRender(); renderPosVenda(); renderDatas(); renderHistorico(); if (window.CA_renderDash) window.CA_renderDash(); if (window.CA_renderTreino) window.CA_renderTreino(); saveSummary(); if (window.CA_renderGInfo) window.CA_renderGInfo(); if (window.CA_waMarcar) window.CA_waMarcar(); }
+// 1.99.0: campanha padrão ainda intocada ("Minha campanha") troca os textos conforme o segmento (paróquia × comércio).
+function padraoDoSegmento() {
+  const de = ehParoquia() ? DEFAULT_MSGS : DEFAULT_MSGS_PA, para = ehParoquia() ? DEFAULT_MSGS_PA : DEFAULT_MSGS; let mudou = false;
+  (S.campaigns || []).forEach(c => { if (c.padrao && Array.isArray(c.msgs) && de.every((t, i) => c.msgs[i] === t)) { c.msgs = para.slice(); mudou = true; } });
+  if (mudou && typeof renderCampanha === 'function') try { renderCampanha(); } catch (e) {}
+}
+function renderAll() { padraoDoSegmento(); aplicarPacote(); renderVenc(); autoGroups(); renderKPIs(); renderRevisao(); renderContatos(); renderHoje(); renderPendingDDD(); renderNiver(); if (window.CA_parRender) window.CA_parRender(); renderPosVenda(); renderDatas(); renderHistorico(); if (window.CA_renderDash) window.CA_renderDash(); if (window.CA_renderTreino) window.CA_renderTreino(); saveSummary(); if (window.CA_renderGInfo) window.CA_renderGInfo(); if (window.CA_waMarcar) window.CA_waMarcar(); }
 function showMsg(sel, t) { const el = $(sel); el.textContent = t; el.classList.remove('hide'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hide'), 8000); }
 
 /* ---------- Eventos ---------- */

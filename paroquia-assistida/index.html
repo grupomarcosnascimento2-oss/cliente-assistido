@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paróquia Assistida · quem é lembrado, se sente em casa</title>
+<meta name="description" content="A Paróquia Assistida ajuda a sua paróquia a lembrar de cada paroquiano pelo WhatsApp: aniversários, casamento e batismo, quem se afastou, pastorais e datas litúrgicas. Sempre enviado por uma pessoa da paróquia.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paróquia Assistida · quem é lembrado, se sente em casa">
+<meta property="og:description" content="Cada paroquiano lembrado pelo nome: aniversários, casamento e batismo, quem se afastou e as datas litúrgicas, pelo WhatsApp da paróquia.">
+<meta property="og:image" content="https://cliente-assistido.vercel.app/paroquia-assistida/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://cliente-assistido.vercel.app/paroquia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B2545">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⛪%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página de venda da Paróquia Assistida (1.99.0). Página estática, sem login, endereço /paroquia (rewrite no vercel.json).
+   Telas em /paroquia-assistida/telas/*.webp tiradas do app com uma paróquia de exemplo e dados fictícios.
+   Contato: WhatsApp do Marcos (ZAP abaixo). Sem preço na página (o valor da paróquia ainda não foi definido). */
+:root{--az:#0B2545;--az2:#1E4A7A;--az3:#EEF4FB;--vd:#0A8F52;--vd2:#08763F;--vdC:#E8F6EE;--ouro:#C9A227;--ouroE:#8A6D12;--ouroC:#FBF3DC;--tx:#1B2533;--mut:#5C6778;--line:#E7E4DD;--bege:#FBF8F3;--zap:#16A34A;--zap2:#128A3E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:#fff;color:var(--tx);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.12;margin:0;color:var(--az)}
+h1 em,h2 em{font-style:italic;color:var(--vd)}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+.estreito{max-width:720px;margin:auto}
+.centro{text-align:center}
+.sec{padding:68px 0}
+.k{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ouroE);margin-bottom:12px}
+.k:before{content:'';width:22px;height:2px;background:var(--ouro);border-radius:2px}
+.sec h2{font-size:clamp(30px,6.6vw,46px)}
+.lead{font-size:clamp(18px,4.4vw,20px);color:var(--mut);margin:14px 0 0}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:999px;padding:15px 26px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-decoration:none;transition:transform .15s ease,background .2s ease,box-shadow .2s ease}
+.btn:active{transform:scale(.98)}
+.btn.zap{background:var(--zap);color:#fff;box-shadow:0 14px 28px -12px rgba(22,163,74,.65)}
+.btn.zap:hover{background:var(--zap2)}
+.btn.lin{background:#fff;color:var(--az);border:2px solid var(--line)}
+.btn.lin:hover{border-color:var(--az2)}
+.btn svg{width:22px;height:22px;flex:none}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.garante{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--mut)}
+.garante li:before{content:'✓ ';color:var(--vd);font-weight:700}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s ease}
+.topo.rolou{border-color:var(--line)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1.05}
+.marca i{width:38px;height:38px;border-radius:11px;background:var(--vd);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;letter-spacing:.02em;flex:none}
+.marca b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;color:var(--az)}
+.marca b span{color:var(--vd)}
+.topo .btn{min-height:42px;padding:9px 16px;font-size:15px}
+
+/* hero */
+.hero{padding:34px 0 50px;background:radial-gradient(900px 420px at 100% 0,var(--vdC) 0,transparent 60%),radial-gradient(700px 380px at 0 100%,var(--ouroC) 0,transparent 60%),#fff;overflow:hidden}
+.heroG{display:grid;gap:34px;align-items:center}
+@media(min-width:900px){.heroG{grid-template-columns:1.1fr .9fr}}
+.hero h1{font-size:clamp(38px,9.4vw,62px)}
+.selo{display:inline-flex;align-items:center;gap:8px;background:var(--az3);color:var(--az2);font-weight:600;font-size:14px;border-radius:99px;padding:7px 14px;margin-bottom:16px}
+.cel{position:relative;width:min(300px,78vw);margin:auto;border-radius:42px;padding:34px 11px 11px;background:#0d1626;box-shadow:0 50px 80px -40px rgba(11,37,69,.6),inset 0 0 0 2px #26344d}
+.cel:before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:72px;height:12px;border-radius:20px;background:#26344d;z-index:2}
+.cel .tela{border-radius:24px;overflow:hidden;aspect-ratio:9/19.2;background:#F3F5F4}
+.cel .tela img{width:100%;height:100%;object-fit:cover;object-position:top}
+.flut{position:absolute;background:#fff;border-radius:16px;box-shadow:0 18px 40px -18px rgba(11,37,69,.45);padding:10px 14px;font-size:14px;line-height:1.3;display:flex;gap:10px;align-items:center;max-width:220px;z-index:3}
+.flut b{display:block;color:var(--az);font-size:14.5px}
+.flut small{color:var(--mut)}
+.flut .e{font-size:24px}
+.flut.f1{left:-8px;top:24%}
+.flut.f2{right:-8px;bottom:18%}
+@media(max-width:520px){.flut{display:none}}
+.heroCel{position:relative;max-width:420px;margin:auto;width:100%}
+
+/* dor */
+.dor{background:var(--bege)}
+.dorG{display:grid;gap:14px;margin-top:30px}
+@media(min-width:760px){.dorG{grid-template-columns:1fr 1fr}}
+.dorIt{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.dorIt .e{font-size:26px;line-height:1;flex:none;margin-top:2px}
+.dorIt p{margin:0;font-size:16.5px;line-height:1.5}
+.dorFim{margin:30px auto 0;max-width:680px;text-align:center;font-family:Fraunces,Georgia,serif;font-size:clamp(22px,5.4vw,28px);line-height:1.3;color:var(--az)}
+.dorFim em{color:var(--vd)}
+
+/* recursos */
+.recG{display:grid;gap:14px;margin-top:32px}
+@media(min-width:700px){.recG{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.recG{grid-template-columns:repeat(3,1fr)}}
+.rec{border:1px solid var(--line);border-radius:22px;padding:22px;background:#fff;box-shadow:0 24px 44px -38px rgba(11,37,69,.4)}
+.rec .ic{width:52px;height:52px;border-radius:16px;background:var(--vdC);display:grid;place-items:center;font-size:26px;margin-bottom:12px}
+.rec b{display:block;font-size:19px;color:var(--az);font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.25}
+.rec span{display:block;color:var(--mut);font-size:16px;margin-top:6px;line-height:1.5}
+
+/* datas litúrgicas */
+.lit{background:var(--az);color:#fff}
+.lit h2{color:#fff}
+.lit h2 em{color:#F3D77A}
+.lit .lead{color:#C9D6E8}
+.lit .k{color:#F3D77A}
+.cal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px}
+.cal span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:9px 16px;font-size:15.5px;font-weight:600}
+.cal span small{font-weight:400;opacity:.75;margin-left:6px}
+.litNota{text-align:center;margin:22px auto 0;max-width:640px;font-size:15.5px;color:#C9D6E8}
+
+/* telas */
+.telasG{display:grid;gap:34px;margin-top:36px}
+@media(min-width:900px){.telasG{grid-template-columns:repeat(3,1fr);gap:24px}}
+.telaIt{text-align:center}
+.telaIt .cel{width:min(270px,74vw)}
+.telaIt h3{font-size:22px;margin-top:22px}
+.telaIt p{color:var(--mut);font-size:16px;margin:8px auto 0;max-width:330px}
+
+/* passos */
+.passos{background:var(--bege)}
+.passoG{display:grid;gap:14px;margin-top:30px;counter-reset:p}
+@media(min-width:820px){.passoG{grid-template-columns:repeat(3,1fr)}}
+.passo{background:#fff;border-radius:22px;padding:24px 22px;border:1px solid var(--line);position:relative}
+.passo:before{counter-increment:p;content:counter(p);width:44px;height:44px;border-radius:50%;background:var(--vd);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;margin-bottom:14px}
+.passo b{display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--az);font-weight:600;line-height:1.25}
+.passo span{display:block;color:var(--mut);font-size:16px;margin-top:8px;line-height:1.5}
+
+/* perfis */
+.perfG{display:grid;gap:14px;margin-top:30px}
+@media(min-width:760px){.perfG{grid-template-columns:1fr 1fr}}
+.perf{border-radius:22px;padding:24px;border:1px solid var(--line)}
+.perf.g{background:var(--az3)}
+.perf.o{background:var(--vdC)}
+.perf h3{font-size:24px}
+.perf .quem{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:6px 0 12px}
+.perf ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.perf li{display:flex;gap:10px;font-size:16.5px;line-height:1.45}
+.perf li:before{content:'✓';color:var(--vd);font-weight:800;flex:none}
+
+/* respeito */
+.respG{display:grid;gap:30px;align-items:center}
+@media(min-width:900px){.respG{grid-template-columns:.9fr 1.1fr}}
+.foto{border-radius:28px;overflow:hidden;box-shadow:0 40px 70px -40px rgba(11,37,69,.45);aspect-ratio:1/1;background:var(--bege)}
+.foto img{width:100%;height:100%;object-fit:cover}
+.respL{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}
+.respL li{display:flex;gap:14px;align-items:flex-start}
+.respL .e{width:44px;height:44px;border-radius:14px;background:var(--ouroC);display:grid;place-items:center;font-size:22px;flex:none}
+.respL b{display:block;color:var(--az);font-size:17px}
+.respL span{display:block;color:var(--mut);font-size:15.5px;line-height:1.5;margin-top:2px}
+
+/* formações */
+.form{background:linear-gradient(180deg,#fff 0,var(--ouroC) 100%)}
+.formG{display:grid;gap:14px;margin-top:30px}
+@media(min-width:820px){.formG{grid-template-columns:repeat(3,1fr)}}
+.formIt{background:#fff;border-radius:22px;padding:22px;border:1px solid #EFE3BE;box-shadow:0 24px 44px -38px rgba(138,109,18,.5)}
+.formIt .e{font-size:30px}
+.formIt b{display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--az);font-weight:600;margin-top:8px;line-height:1.25}
+.formIt span{display:block;color:var(--mut);font-size:15.5px;margin-top:6px;line-height:1.5}
+.formLink{display:inline-block;margin-top:24px;font-weight:700;color:var(--ouroE)}
+
+/* criador */
+.criador{background:var(--bege)}
+.criG{display:grid;gap:26px;align-items:center;justify-items:center;text-align:center;max-width:960px;margin:auto}
+@media(min-width:820px){.criG{grid-template-columns:auto 1fr;justify-items:start;text-align:left;gap:44px}}
+.criAv{width:220px;height:220px;border-radius:50%;padding:7px;background:linear-gradient(135deg,#F3D77A,var(--ouro),var(--ouroE));box-shadow:0 30px 50px -30px rgba(138,109,18,.6)}
+@media(min-width:820px){.criAv{width:280px;height:280px;padding:8px}}
+.criAv img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.criTx p{font-size:17px;color:var(--mut);margin:14px 0 0}
+.criTx p b{color:var(--az)}
+
+/* faq */
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 0;font-weight:600;font-size:17.5px;color:var(--az)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font-size:26px;font-weight:400;color:var(--vd);transition:transform .2s ease;flex:none}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;color:var(--mut);font-size:16.5px}
+
+/* final */
+.final{background:var(--az);color:#fff;text-align:center}
+.final h2{color:#fff}
+.final h2 em{color:#7FE0AA}
+.final .lead{color:#C9D6E8}
+.final .acoes{justify-content:center}
+.final .contato{margin-top:18px;font-size:15px;color:#C9D6E8}
+.rodape{background:#071A31;color:#8DA0BA;font-size:14px;text-align:center;padding:24px 20px}
+.rodape a{color:#C9D6E8}
+
+/* barra fixa no celular */
+.fixa{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;gap:10px;align-items:center;background:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 18px 40px -14px rgba(11,37,69,.5);transform:translateY(140%);transition:transform .35s ease}
+.fixa.on{transform:none}
+.fixa p{margin:0;flex:1;font-size:14px;line-height:1.3;color:var(--mut)}
+.fixa p b{display:block;color:var(--az);font-size:15px}
+.fixa .btn{min-height:46px;padding:10px 18px;font-size:15px}
+@media(min-width:900px){.fixa{display:none}}
+
+/* entrada suave */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rev.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.fixa{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><i>PA</i><b>Paróquia <span>Assistida</span></b></a>
+    <a class="btn zap" data-zap="topo" href="#">Quero conhecer</a>
+  </div>
+</header>
+
+<main id="inicio">
+
+<!-- ===== ABERTURA ===== -->
+<section class="hero">
+  <div class="wrap heroG">
+    <div>
+      <span class="selo rev">⛪ Para paróquias e comunidades católicas</span>
+      <h1 class="rev">Quem é lembrado, <em>se sente em casa.</em></h1>
+      <p class="lead rev">A Paróquia Assistida ajuda a sua paróquia a lembrar de cada paroquiano pelo nome, pelo WhatsApp: no aniversário, no aniversário de casamento e de batismo, quando alguém se afasta e nas datas mais bonitas do ano litúrgico.</p>
+      <div class="acoes rev">
+        <a class="btn zap" data-zap="hero" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>Quero para a minha paróquia</a>
+        <a class="btn lin" href="#como">Ver como funciona</a>
+      </div>
+      <ul class="garante rev"><li>Funciona no celular</li><li>Usa o WhatsApp da paróquia</li><li>Sem robô: uma pessoa envia</li></ul>
+    </div>
+    <div class="heroCel rev">
+      <div class="cel"><div class="tela"><img src="/paroquia-assistida/telas/hoje.webp" alt="Tela Hoje da Paróquia Assistida com aniversariantes, um aniversário de casamento e os paroquianos afastados" width="600" height="1576"></div></div>
+      <div class="flut f1"><span class="e">💍</span><div><b>Maria · 28 anos de casados</b><small>mensagem pronta para enviar</small></div></div>
+      <div class="flut f2"><span class="e">🤍</span><div><b>6 paroquianos afastados</b><small>um carinho, sem cobrança</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== A DOR ===== -->
+<section class="sec dor">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">A realidade de muitas paróquias</span>
+      <h2 class="rev">Tem gente que vai embora <em>em silêncio.</em></h2>
+      <p class="lead rev">Não é falta de amor. É que a paróquia tem muita gente, muito trabalho e pouca gente para cuidar de tudo.</p>
+    </div>
+    <div class="dorG">
+      <div class="dorIt rev"><span class="e">🎂</span><p>O paroquiano faz aniversário, vai à missa no domingo, e <b>ninguém lembrou</b>.</p></div>
+      <div class="dorIt rev"><span class="e">🕊️</span><p>A família batizou o filho na paróquia e <b>nunca mais foi chamada</b> para nada.</p></div>
+      <div class="dorIt rev"><span class="e">🪑</span><p>Alguém deixa de vir e <b>não recebe nem um “sentimos sua falta”</b>.</p></div>
+      <div class="dorIt rev"><span class="e">📢</span><p>Os avisos se perdem em <b>grupos lotados</b>, e o convite nunca chega como um convite pessoal.</p></div>
+    </div>
+    <p class="dorFim rev">Uma mensagem com o seu nome, no dia certo, <em>diz: você faz parte desta família.</em></p>
+  </div>
+</section>
+
+<!-- ===== O QUE FAZ ===== -->
+<section class="sec" id="recursos">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">O que a Paróquia Assistida faz</span>
+      <h2 class="rev">Todo dia, o app mostra <em>quem a paróquia deve lembrar.</em></h2>
+      <p class="lead rev">A pessoa responsável abre o celular, vê a lista do dia, toca e o WhatsApp abre com a mensagem pronta e o nome do paroquiano.</p>
+    </div>
+    <div class="recG">
+      <div class="rec rev"><div class="ic">🎂</div><b>Aniversariantes do dia</b><span>Ninguém fica sem os parabéns. A lista aparece sozinha, com a mensagem pronta.</span></div>
+      <div class="rec rev"><div class="ic">💍</div><b>Casamento e batismo</b><span>Lembra o aniversário de casamento e de batismo, um carinho que quase ninguém recebe.</span></div>
+      <div class="rec rev"><div class="ic">🤍</div><b>Quem se afastou</b><span>O app separa quem está afastado e ajuda a mandar um “sentimos sua falta”, sem cobrança.</span></div>
+      <div class="rec rev"><div class="ic">⛪</div><b>Pastorais e movimentos</b><span>Cada paroquiano nas suas pastorais. A paróquia ajusta a lista e fala só com quem precisa.</span></div>
+      <div class="rec rev"><div class="ic">✝️</div><b>Datas litúrgicas</b><span>Cinzas, Semana Santa, Páscoa, Pentecostes, Advento, Natal: mensagens prontas, no dia certo.</span></div>
+      <div class="rec rev"><div class="ic">🙏</div><b>Dizimistas</b><span>Um grupo só para agradecer. A Paróquia Assistida não guarda valores nem cobra ninguém.</span></div>
+      <div class="rec rev"><div class="ic">✍️</div><b>Mensagens prontas</b><span>Modelos com tom pastoral, em 5 versões cada, e ajuda da inteligência artificial para escrever.</span></div>
+      <div class="rec rev"><div class="ic">📊</div><b>Painel para o gestor</b><span>Quantos foram lembrados, quantos responderam e como a comunidade está crescendo, num painel simples.</span></div>
+      <div class="rec rev"><div class="ic">🎧</div><b>Ajuda no próprio app</b><span>Uma assistente responde as dúvidas na hora e, se precisar, uma pessoa atende pelo WhatsApp.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DATAS LITÚRGICAS ===== -->
+<section class="sec lit">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">O ano litúrgico no WhatsApp da paróquia</span>
+      <h2 class="rev">As datas chegam, <em>e a mensagem já está pronta.</em></h2>
+      <p class="lead rev">Alguns dias antes, o app avisa: “o Advento está chegando”. Um toque cria a campanha com as mensagens e as datas certas. As datas que mudam de ano para ano, como Cinzas, Páscoa e Pentecostes, já vêm calculadas.</p>
+    </div>
+    <div class="cal rev">
+      <span>Quarta-feira de Cinzas</span><span>Domingo de Ramos</span><span>Páscoa</span><span>Pentecostes</span><span>Corpus Christi</span><span>Dia das Mães</span><span>Dia dos Pais</span><span>Nossa Senhora Aparecida</span><span>Finados</span><span>Advento</span><span>Natal</span><span>Santa Maria, Mãe de Deus</span>
+    </div>
+    <p class="litNota rev">E também modelos para o dia a dia: boas-vindas a quem chegou, convite para a missa, festa do padroeiro, intenções de missa, convite para as pastorais.</p>
+  </div>
+</section>
+
+<!-- ===== TELAS ===== -->
+<section class="sec">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">Veja por dentro</span>
+      <h2 class="rev">Simples para quem <em>vai usar todo dia.</em></h2>
+      <p class="lead rev">Telas de uma paróquia de exemplo, com dados fictícios.</p>
+    </div>
+    <div class="telasG">
+      <div class="telaIt rev"><div class="cel"><div class="tela"><img src="/paroquia-assistida/telas/hoje.webp" alt="Tela Hoje com aniversariantes, datas especiais e afastados" loading="lazy" width="600" height="1576"></div></div><h3>Hoje</h3><p>Aniversariantes, casamentos e batismos do dia, os afastados e as datas que estão chegando.</p></div>
+      <div class="telaIt rev"><div class="cel"><div class="tela"><img src="/paroquia-assistida/telas/paroquianos.webp" alt="Lista de paroquianos com as pastorais de cada um" loading="lazy" width="600" height="1438"></div></div><h3>Paroquianos</h3><p>Cada pessoa com as suas pastorais, o aniversário e as datas de casamento e batismo.</p></div>
+      <div class="telaIt rev"><div class="cel"><div class="tela"><img src="/paroquia-assistida/telas/datas.webp" alt="Modelo de campanha de Natal com cinco versões de mensagem" loading="lazy" width="600" height="1292"></div></div><h3>Datas litúrgicas</h3><p>Escolha a data, confira as mensagens e pronto: a campanha de Natal está criada.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMO FUNCIONA ===== -->
+<section class="sec passos" id="como">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">Como funciona</span>
+      <h2 class="rev">Em poucos dias, <em>a paróquia já está lembrando.</em></h2>
+    </div>
+    <div class="passoG">
+      <div class="passo rev"><b>A gente prepara a paróquia</b><span>Cadastramos a paróquia e as pessoas que vão usar, e ajudamos no primeiro acesso, no celular de cada uma.</span></div>
+      <div class="passo rev"><b>Os paroquianos entram no app</b><span>Da agenda do celular, de uma planilha ou do Google Contatos. Depois, é só marcar as pastorais e as datas de cada um.</span></div>
+      <div class="passo rev"><b>Todo dia, uma lista pronta</b><span>A pessoa responsável abre o app, vê quem lembrar hoje e envia pelo WhatsApp da paróquia, uma mensagem de cada vez.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PERFIS ===== -->
+<section class="sec">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">Quem faz o quê</span>
+      <h2 class="rev">Cada um no seu papel, <em>a paróquia no controle.</em></h2>
+      <p class="lead rev">A paróquia escolhe quem fica em cada perfil. Pode ser o padre, a secretaria, um coordenador ou um voluntário de confiança.</p>
+    </div>
+    <div class="perfG">
+      <div class="perf g rev"><h3>Gestão</h3><div class="quem">quem cuida do todo</div>
+        <ul><li>Vê o painel com os resultados</li><li>Cria e aprova as campanhas</li><li>Cuida das pastorais e das mensagens</li><li>Define quem pode usar o app</li></ul></div>
+      <div class="perf o rev"><h3>Operação</h3><div class="quem">quem envia no dia a dia</div>
+        <ul><li>Abre a lista do dia</li><li>Envia as mensagens pelo WhatsApp da paróquia</li><li>Marca quem respondeu</li><li>Cadastra paroquianos novos</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESPEITO ===== -->
+<section class="sec dor">
+  <div class="wrap respG">
+    <div class="foto rev"><img src="https://kxwwbqjleskxzfbmybvb.supabase.co/storage/v1/object/public/curso-audio/fotos/fv/bv3.jpg" alt="Mãos unidas, sinal de comunidade" loading="lazy"></div>
+    <div>
+      <span class="k rev">Com respeito a cada pessoa</span>
+      <h2 class="rev">Relacionamento, <em>não disparo em massa.</em></h2>
+      <ul class="respL">
+        <li class="rev"><span class="e">🙋</span><div><b>Uma pessoa envia, não um robô</b><span>Cada mensagem é enviada por alguém da paróquia, do WhatsApp da própria paróquia, como uma conversa de verdade.</span></div></li>
+        <li class="rev"><span class="e">⏳</span><div><b>No ritmo certo</b><span>O app organiza o envio em pequenas rodadas, com pausas, para cuidar do número da paróquia.</span></div></li>
+        <li class="rev"><span class="e">🚪</span><div><b>Quem não quiser, sai</b><span>Quem pede para não receber sai da lista e não é mais lembrado nas campanhas.</span></div></li>
+        <li class="rev"><span class="e">🔒</span><div><b>Os dados são da paróquia</b><span>Cada paróquia vê só os seus paroquianos, com acesso apenas de quem ela autorizar, e tem cópia de segurança.</span></div></li>
+        <li class="rev"><span class="e">🙏</span><div><b>Dízimo sem valores</b><span>Para os dizimistas, só agradecimento. Nada de valores, datas de pagamento ou cobrança.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FORMAÇÕES ===== -->
+<section class="sec form">
+  <div class="wrap">
+    <div class="estreito centro">
+      <span class="k rev">Para ir além</span>
+      <h2 class="rev">Formações católicas <em>para as suas pastorais.</em></h2>
+      <p class="lead rev">Opcional: lições curtas no celular de cada agente, com o Evangelho, o Catecismo, vídeos e certificado.</p>
+    </div>
+    <div class="formG">
+      <div class="formIt rev"><span class="e">🕊️</span><b>Fraternidade Viva</b><span>Vencer a fofoca e crescer juntos no amor.</span></div>
+      <div class="formIt rev"><span class="e">🤗</span><b>Acolhimento que faz a diferença</b><span>Ninguém fica sozinho na nossa comunidade.</span></div>
+      <div class="formIt rev"><span class="e">⚖️</span><b>Resolução de Conflitos</b><span>Uma atitude fraterna que pacifica os corações.</span></div>
+    </div>
+    <div class="centro"><a class="formLink" href="/fraternidade-viva">Conheça a Fraternidade Viva →</a></div>
+  </div>
+</section>
+
+<!-- ===== CRIADOR ===== -->
+<section class="sec criador">
+  <div class="wrap criG">
+    <div class="criAv rev"><img src="/fraternidade-viva/fotos/marcos.jpg" alt="Marcos Nascimento" width="480" height="480" loading="lazy"></div>
+    <div class="criTx">
+      <span class="k rev">Quem está por trás</span>
+      <h2 class="rev">Quem é <em>Marcos Nascimento?</em></h2>
+      <p class="rev">Com <b>mais de 25 anos de experiência</b> dedicados à formação e ao fortalecimento de lideranças católicas, Marcos Nascimento já percorreu <b>mais de uma centena de paróquias em todo o Brasil</b>, capacitando <b>milhares de agentes</b>.</p>
+      <p class="rev">Formador pastoral e palestrante, Marcos conhece de perto a vida das paróquias: a secretaria cheia, as pastorais que precisam de gente, o paroquiano que deixou de vir. A Paróquia Assistida nasceu dessa vivência, para que <b>nenhum paroquiano seja esquecido</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PERGUNTAS ===== -->
+<section class="sec faq">
+  <div class="wrap estreito">
+    <div class="centro"><span class="k rev">Perguntas frequentes</span><h2 class="rev">Ficou com <em>alguma dúvida?</em></h2></div>
+    <div style="margin-top:26px">
+      <details class="rev"><summary>Precisa de computador?</summary><p>Não. A Paróquia Assistida funciona no celular, pelo navegador, e pode ser instalada como aplicativo. No computador também funciona, com o WhatsApp Web.</p></details>
+      <details class="rev"><summary>Usa o WhatsApp da paróquia?</summary><p>Sim. As mensagens saem do número que a paróquia já usa, no WhatsApp ou no WhatsApp Business. Os paroquianos não precisam instalar nada.</p></details>
+      <details class="rev"><summary>As mensagens são enviadas sozinhas?</summary><p>Não. A Paróquia Assistida prepara tudo, mas quem envia é uma pessoa da paróquia, uma mensagem de cada vez. Isso deixa a mensagem mais humana e respeita as regras do WhatsApp.</p></details>
+      <details class="rev"><summary>Quantas pessoas da paróquia podem usar?</summary><p>A paróquia define quem fica na gestão e quem fica na operação. Combinamos juntos o número de pessoas e de celulares na contratação.</p></details>
+      <details class="rev"><summary>A Paróquia Assistida controla o dízimo?</summary><p>Não. Existe um grupo de dizimistas só para agradecer e lembrar com carinho. Nenhum valor, data de pagamento ou cobrança é guardado.</p></details>
+      <details class="rev"><summary>É um produto oficial da Igreja?</summary><p>Não. É uma ferramenta independente, feita por católicos para servir às paróquias. As mensagens prontas têm tom pastoral, e a paróquia pode mudar qualquer texto antes de enviar.</p></details>
+      <details class="rev"><summary>Quanto custa?</summary><p>O valor depende do tamanho da paróquia e de quantas pessoas vão usar. Fale com a gente pelo WhatsApp e montamos a proposta para a sua paróquia.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL ===== -->
+<section class="sec final" id="fale">
+  <div class="wrap estreito">
+    <h2 class="rev">Que nenhum paroquiano <em>se sinta esquecido.</em></h2>
+    <p class="lead rev">Converse com a nossa equipe pelo WhatsApp. A gente mostra a Paróquia Assistida funcionando e prepara a proposta para a sua paróquia.</p>
+    <div class="acoes rev"><a class="btn zap" data-zap="final" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>Quero conhecer a Paróquia Assistida</a></div>
+    <p class="contato rev">WhatsApp (61) 99999-9340</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">Paróquia Assistida · uma solução do Cliente Assistido · <a href="/termos.html">Termos de Uso</a> · <a href="/privacidade.html">Privacidade</a></footer>
+
+<div class="fixa" id="fixa"><p><b>Paróquia Assistida</b>Quem é lembrado, se sente em casa.</p><a class="btn zap" data-zap="fixa" href="#">Quero conhecer</a></div>
+
+<script>
+(function () {
+  var ZAP = '5561999999340';
+  var MSG = 'Olá! Quero conhecer a Paróquia Assistida para a minha paróquia.';
+  document.querySelectorAll('[data-zap]').forEach(function (a) {
+    a.href = 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent(MSG);
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+  var topo = document.getElementById('topo'), fixa = document.getElementById('fixa'), fale = document.getElementById('fale');
+  function rolar() {
+    var y = window.scrollY;
+    topo.classList.toggle('rolou', y > 10);
+    var r = fale.getBoundingClientRect();
+    fixa.classList.toggle('on', y > 520 && r.top > window.innerHeight);
+  }
+  window.addEventListener('scroll', rolar, { passive: true }); rolar();
+  var els = document.querySelectorAll('.rev');
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('vis'); }); return; }
+  var io = new IntersectionObserver(function (en) {
+    en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (e) { io.observe(e); });
+})();
+</script>
+</body>
+</html>

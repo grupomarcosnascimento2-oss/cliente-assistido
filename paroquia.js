@@ -200,8 +200,10 @@
     const temCamp = (S.campaigns || []).some(x => !x.descartada && !x.ended && String(x.tpl || '').startsWith('pa-saudade'));
     const dispensado = S.afastDismiss && (Date.now() - new Date(S.afastDismiss + 'T00:00:00')) < 30 * 86400000;
     af.classList.toggle('hide', !n || temCamp || !!dispensado);
-    af.innerHTML = n ? `<div class="it"><div class="t"><b>🤍 ${n} paroquiano(s) afastado(s)</b><small>Um carinho, sem cobrança, pode trazer alguém de volta para a comunidade.</small></div>
-      <button class="primary so-dono" data-modelo="pa-saudade">Criar "Sentimos sua falta"</button><button class="x" title="Agora não" data-afastx="1">✕</button></div>` : '';
+    // 1.99.0: título, texto e botões em linhas próprias (na 1.97.0 o botão espremia o texto numa coluna estreita)
+    af.innerHTML = n ? `<h3 class="afastTit">🤍 ${n} paroquiano${n === 1 ? '' : 's'} afastado${n === 1 ? '' : 's'}</h3>
+      <p class="mut small">Um carinho, sem cobrança, pode trazer alguém de volta para a comunidade.</p>
+      <div class="row wrap afastAcoes"><button class="primary so-dono" data-modelo="pa-saudade">Criar "Sentimos sua falta"</button><button class="linkbtn" data-afastx="1">Agora não</button></div>` : '';
   };
 
   // Datas: 💍 e 🕊️ em Contatos (dia/mês, com o ano se quiser)
