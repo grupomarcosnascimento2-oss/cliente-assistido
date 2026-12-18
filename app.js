@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.94.0', data: '14/12/2026' };
+const APP_VERSION = { num: '1.95.0', data: '18/12/2026' };
 const NOVIDADES = [
+  'Paróquia Assistida: versão para paróquias católicas, com paroquianos, pastorais e movimentos (várias por pessoa) e o grupo Dizimistas.',
   'No computador, o botão de enviar abre direto o WhatsApp Web, numa aba ao lado.',
   'Fraternidade Viva: botão de pagamento com chamada mais persuasiva.',
   'Fraternidade Viva: a fita do preço diz “Investimento”.',
@@ -275,6 +276,7 @@ document.querySelectorAll('[data-ver]').forEach(el => { el.textContent = `Versã
 
 let KEY = 'ca_v1'; // operador CA usa 'ca_v1:<loja>' (uma lista por loja atendida)
 const GROUPS = { novos: 'Novos clientes', frequentes: 'Frequentes', sumidos: 'Sumidos', outros: 'Outros' };
+const ehParoquia = () => !!(window.CA_segmento && window.CA_segmento() === 'paroquia'); // 1.95.0: Paróquia Assistida (segmento 'paroquia')
 const OLD_BDAY = 'Feliz aniversário, {nome}! 🎉 Toda a nossa equipe deseja um dia muito especial para você. Passa aqui na loja esta semana que temos um mimo de aniversário te esperando! 🎁';
 const OLD_BDAY2 = '*Feliz aniversário, {nome}!* 🎉\n\nToda a nossa equipe deseja um dia muito especial para você.\n\nPassa aqui na loja esta semana que temos um mimo de aniversário te esperando! 🎁';
 const DEFAULT_BDAY = '*Feliz aniversário, {nome}!* 🎉\n\nToda a equipe da {loja} deseja um dia muito especial para você.\n\nPassa aqui esta semana: temos um mimo de aniversário te esperando! 🎁';
@@ -824,6 +826,7 @@ function matchAud(c, camp) {
   const a = camp.aud || {};
   const gs = a.groups && a.groups.length ? a.groups : ['todos'];
   if (!gs.includes('todos') && !gs.includes(c.group)) return false;
+  if (a.pastorais && a.pastorais.length && !(c.pastorais || []).some(p => a.pastorais.includes(p))) return false; // 1.95.0: Paróquia Assistida
   const recebeu = Object.keys(c.opened || {}).length > 0;
   if (a.status === 'nunca' && recebeu) return false;
   if (a.status === 'respondeu' && c.status !== 'respondeu') return false;
@@ -1134,8 +1137,10 @@ function visibleContacts() {
   const palavras = q.split(/\s+/).filter(w => w && !/^\d+$/.test(w));
   const fg = $('#filtroGrupo').value || 'todos';
   const fs = $('#filtroStatus').value || 'todos';
+  const fp = ehParoquia() ? (($('#filtroPastoral') || {}).value || '') : ''; // 1.95.0
   return S.contacts.filter(c => !c.excluded &&
     (fg === 'todos' || c.group === fg) &&
+    (!fp || (c.pastorais || []).includes(fp)) &&
     (fs === 'todos' || (fs === 'semzap' ? !!c.semZap : fs === 'aniversario' ? isBdayToday(c) : (c.status || 'novo') === fs)) &&
     (!q || (palavras.length ? palavras.every(w => semAcento(c.name + ' ' + ((c.veic || {}).modelo || '')).includes(w)) : false) || (qd.length >= 3 && c.num.includes(qd)) ||
       (q.replace(/[^a-z0-9]/g, '').length >= 3 && semAcento((c.veic || {}).placa).replace(/[^a-z0-9]/g, '').includes(q.replace(/[^a-z0-9]/g, '')))));
@@ -1154,14 +1159,14 @@ function renderContatos() {
   const act = S.contacts.filter(c => !c.excluded);
   const vis = visibleContacts();
   const shown = vis.slice(0, PAGE);
-  const filtrando = !!(($('#busca') || {}).value || '').trim() || (($('#filtroGrupo') || {}).value || 'todos') !== 'todos' || (($('#filtroStatus') || {}).value || 'todos') !== 'todos';
+  const filtrando = !!(($('#busca') || {}).value || '').trim() || (($('#filtroGrupo') || {}).value || 'todos') !== 'todos' || (($('#filtroStatus') || {}).value || 'todos') !== 'todos' || (ehParoquia() && !!(($('#filtroPastoral') || {}).value));
   $('#contResumo').innerHTML = vis.length > shown.length
     ? `Mostrando <b>${shown.length}</b> de ${vis.length}${filtrando ? ' no filtro' : ' clientes'}. ${filtrando ? 'Refine a busca para achar mais rápido.' : '<b>Use a busca ou os filtros acima</b> para achar o cliente.'}`
     : `${act.length} na lista${filtrando ? ` · ${vis.length} no filtro` : ''}`;
   $('#listaContatos').innerHTML = shown.map(c => {
     const pk = PACOTE(), v = c.veic || {};
     const proxV = pk ? vencTipos().map(t => ({ t, d: proxVenc(c, t) })).filter(x => x.d).sort((x, y) => x.d.localeCompare(y.d))[0] : null;
-    const info = [fmt(c.num), pk && ligado('veiculo') && (v.modelo || v.placa) ? pk.item.icone + ' ' + [v.modelo, v.placa].filter(Boolean).join(' ') : '', proxV ? proxV.t.ic + ' ' + fmtD(proxV.d) + (proxV.d.slice(0, 4) !== anoAtual() ? '/' + proxV.d.slice(2, 4) : '') : '', c.bday ? '🎂 ' + fmtBday(c.bday) : '', ehBeleza() ? (c.ultAtend ? '💇 último atendimento ' + c.ultAtend.split('-').reverse().join('/') + ' · ' + (diasDesde(c.ultAtend) === 0 ? 'hoje' : 'há ' + diasDesde(c.ultAtend) + ' dia' + (diasDesde(c.ultAtend) === 1 ? '' : 's')) : '') : c.compra ? '🛍️ comprou ' + c.compra.split('-').reverse().slice(0, 2).join('/') : '', c.groupManual ? 'grupo fixo' : ''].filter(Boolean).join(' · ');
+    const info = [fmt(c.num), pk && ligado('veiculo') && (v.modelo || v.placa) ? pk.item.icone + ' ' + [v.modelo, v.placa].filter(Boolean).join(' ') : '', proxV ? proxV.t.ic + ' ' + fmtD(proxV.d) + (proxV.d.slice(0, 4) !== anoAtual() ? '/' + proxV.d.slice(2, 4) : '') : '', c.bday ? '🎂 ' + fmtBday(c.bday) : '', ehBeleza() ? (c.ultAtend ? '💇 último atendimento ' + c.ultAtend.split('-').reverse().join('/') + ' · ' + (diasDesde(c.ultAtend) === 0 ? 'hoje' : 'há ' + diasDesde(c.ultAtend) + ' dia' + (diasDesde(c.ultAtend) === 1 ? '' : 's')) : '') : c.compra ? '🛍️ comprou ' + c.compra.split('-').reverse().slice(0, 2).join('/') : '', c.groupManual ? 'grupo fixo' : '', ehParoquia() && (c.pastorais || []).length ? '⛪ ' + c.pastorais.map(p => esc(window.CA_pastNome(p))).join(', ') : ''].filter(Boolean).join(' · ');
     return `
     <div class="it ct${SEL.has(c.id) ? ' sel' : ''}">
       <div class="ctTop"><input type="checkbox" class="ck" data-sel="${c.id}"${SEL.has(c.id) ? ' checked' : ''} aria-label="Selecionar">
@@ -1169,6 +1174,7 @@ function renderContatos() {
       <div class="ctAcoes">
         <select data-grp="${c.id}" aria-label="Grupo">${groupOptions(c.group)}</select>
         <button class="ic" title="Enviar campanha" data-avulso="${c.id}">📤</button>
+        ${ehParoquia() ? `<button class="ic" title="Pastorais e movimentos" aria-label="Pastorais e movimentos de ${esc(c.name || 'contato')}" data-past="${c.id}">⛪</button>` : ''}
         ${pk && ligado('veiculo') ? `<button class="ic" title="${esc(pk.item.rotulo)} e serviços" data-veic="${c.id}">${pk.item.icone}</button>` : ''}
         ${ehBeleza() ? `<button class="ic" title="Registrar a data do último atendimento" aria-label="Registrar a data do último atendimento" data-atend="${c.id}">💇</button>` : ligado('posvenda') ? `<button class="ic" title="Registrar compra de hoje" data-compra="${c.id}">🛍️</button>` : ''}
         ${ligado('niver') ? `<button class="ic" title="Aniversário" data-bd="${c.id}">🎂</button>` : ''}
@@ -1192,7 +1198,7 @@ function renderContatos() {
 }
 function audForm() {
   const gs = [...document.querySelectorAll('[data-cg]:checked')].map(x => x.dataset.cg);
-  return { groups: gs.length ? gs : ['todos'], status: $('#cStatus').value, compraDias: +$('#cCompra').value || 0, semContatoDias: +$('#cSemContato').value || 0, niverMes: $('#cNiverMes').checked, semNiver: $('#cSemNiver').checked, venc: PACOTE() ? $('#cVenc').value : '' };
+  return { groups: gs.length ? gs : ['todos'], status: $('#cStatus').value, compraDias: +$('#cCompra').value || 0, semContatoDias: +$('#cSemContato').value || 0, niverMes: $('#cNiverMes').checked, semNiver: $('#cSemNiver').checked, venc: PACOTE() ? $('#cVenc').value : '', pastorais: ehParoquia() ? [...document.querySelectorAll('[data-cp]:checked')].map(x => x.dataset.cp) : [] };
 }
 function atualizarPublico() {
   $('#cPublico').textContent = textoEstimativa(estimativa(audForm(), $('#cInicio').value, $('#cFim').value, campId()));
@@ -1205,6 +1211,7 @@ function renderCampanha() {
   $('#cInicio').value = c.inicio || ''; $('#cFim').value = c.fim || '';
   const gs = a.groups || ['todos'];
   $('#cGrupos').innerHTML = [['todos', 'Todos']].concat(Object.entries(GROUPS)).map(([k, v]) => `<label class="ckl chip"><input type="checkbox" class="ck" data-cg="${k}"${gs.includes(k) ? ' checked' : ''}> ${v}</label>`).join('');
+  if ($('#cPastorais')) { const ps = a.pastorais || []; $('#cPastorais').innerHTML = ehParoquia() ? (window.CA_PASTORAIS || []).map(([k, v]) => `<label class="ckl chip"><input type="checkbox" class="ck" data-cp="${k}"${ps.includes(k) ? ' checked' : ''}> ${esc(v)}</label>`).join('') : ''; } // 1.95.0
   const vts = vencTipos();
   $('#cVenc').innerHTML = '<option value="">Tanto faz</option>' + vts.map(t => `<option value="${t.k}">${esc(t.r)}: vencendo em até 30 dias ou vencida</option>`).join('');
   $('#cVenc').value = a.venc && vts.some(t => t.k === a.venc) ? a.venc : '';
@@ -1645,6 +1652,7 @@ function descAud(au) {
   const p = [];
   const gs = au.groups || ['todos'];
   p.push(gs.includes('todos') ? 'todos os grupos' : gs.map(g => GROUPS[g] || g).join(', '));
+  if (au.pastorais && au.pastorais.length) p.push('das pastorais: ' + au.pastorais.map(x => window.CA_pastNome ? window.CA_pastNome(x) : x).join(', '));
   if (au.status === 'nunca') p.push('que nunca receberam mensagem');
   if (au.status === 'respondeu') p.push('que já responderam');
   if (au.status === 'semresp') p.push('que receberam e não responderam');

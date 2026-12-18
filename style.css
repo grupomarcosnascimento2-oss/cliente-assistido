@@ -1215,3 +1215,9 @@ body.modoTreino #tabsCurso button{flex:0 0 auto}
 .vdAcoes button:disabled{opacity:.6}
 @media(prefers-color-scheme:dark){:root:not(.tema-claro) .vdObs{background:#3a2a12;color:#ffcf8a}:root:not(.tema-claro) .vdAlerta,:root:not(.tema-claro) .tag.bad{background:#3d1717;color:#ffb4b4}}
 :root.tema-escuro .vdObs{background:#3a2a12;color:#ffcf8a}:root.tema-escuro .vdAlerta,:root.tema-escuro .tag.bad{background:#3d1717;color:#ffb4b4}
+
+/* 1.95.0: Paróquia Assistida (segmento 'paroquia'): blocos só da paróquia e janela das pastorais */
+body:not([data-segmento="paroquia"]) .soParoquia{display:none!important}
+.pastLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:55vh;overflow:auto;margin:10px 0}
+.pastLista .ckl{padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:10px;align-items:center}
+.pastLista .ckl.on{border-color:#0A8F52;background:rgba(10,143,82,.08)}

@@ -211,6 +211,7 @@
       <div class="row wrap">
         <div class="busca grow"><input id="busca" type="search" placeholder="🔎 Buscar nome ou número"><button id="buscaLimpar" class="hide" title="Limpar busca">✕</button></div>
         <select id="filtroGrupo" class="grow"></select>
+        <select id="filtroPastoral" class="grow soParoquia" aria-label="Pastoral"></select>
         <select id="filtroStatus" class="grow">
           <option value="todos">Todos os status</option>
           <option value="novo">Nunca abertos</option>
@@ -228,6 +229,11 @@
           <div class="row wrap">
             <select id="bulkGrp" class="grow"></select>
             <button class="primary" id="bulkMove">Mover para o grupo</button>
+          </div>
+          <div class="row wrap soParoquia" style="margin-top:8px">
+            <select id="bulkPast" class="grow" aria-label="Pastoral"></select>
+            <button class="primary" id="bulkPastAdd">Incluir na pastoral</button>
+            <button id="bulkPastTira">Tirar da pastoral</button>
           </div>
           <div class="row wrap" style="margin-top:8px">
             <button class="x-wide so-dono" id="bulkDel">Excluir selecionados</button>
@@ -280,6 +286,10 @@
           <div class="ckGrupo">
             <p class="small"><b>👥 Grupos de clientes</b> <span class="mut">(marque um ou mais)</span></p>
             <div id="cGrupos" class="chipGrid"></div>
+          </div>
+          <div class="ckGrupo soParoquia">
+            <p class="small"><b>⛪ Pastorais e movimentos</b> <span class="mut">(opcional: sem marcar nenhuma, vale para todas)</span></p>
+            <div id="cPastorais" class="chipGrid"></div>
           </div>
           <div class="row wrap">
             <label class="grow">Situação<select id="cStatus">
@@ -636,6 +646,7 @@
 <script src="/modelos.js"></script>
 <script src="/ramos.js"></script>
 <script src="/segmentos.js"></script>
+<script src="/paroquia.js"></script>
 <script src="/app.js"></script>
 <script src="/contrato.js"></script>
 <script src="/auth.js"></script>

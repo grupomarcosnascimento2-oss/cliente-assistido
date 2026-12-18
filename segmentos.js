@@ -14,6 +14,12 @@
     comercio: { nome: 'Comércio (lojas)', slogan: 'Quem é lembrado, vende mais.' },
     igreja: { nome: 'Igreja / comunidade religiosa', slogan: 'Quem é lembrado, se sente acolhido.',
       voc: { cliente: ['fiel', 'fiéis'], loja: ['igreja', 'igrejas'], dono: ['responsável', 'responsáveis'], funcionario: ['ajudante', 'ajudantes'] } },
+    // 1.95.0: versão para paróquias católicas, com marca própria (Paróquia Assistida), pedido do Marcos em 18/12/2026.
+    // Perfis: lojista = Gestão (visão geral, painel, cria e aprova campanhas); funcionário = Operação (envia).
+    paroquia: { nome: 'Paróquia católica (Paróquia Assistida)', slogan: 'Quem é lembrado, se sente em casa.', marca: ['Paróquia', 'Assistida'], sigla: 'PA',
+      voc: { cliente: ['paroquiano', 'paroquianos'], contato: ['paroquiano', 'paroquianos'], loja: ['paróquia', 'paróquias'], dono: ['gestor', 'gestores'], funcionario: ['operador', 'operadores'] },
+      grupos: { novos: 'Novos paroquianos', frequentes: 'Participantes ativos', sumidos: 'Afastados', outros: 'Outros' },
+      troca: [['Frequentes', 'Participantes ativos'], ['Sumidos', 'Afastados'], ['frequentes', 'participantes ativos'], ['sumidos', 'afastados']] },
     ong: { nome: 'ONG / projeto social', slogan: 'Quem é lembrado, se sente parte.',
       voc: { cliente: ['contato', 'contatos'], loja: ['organização', 'organizações'], dono: ['coordenador', 'coordenadores'], funcionario: ['voluntário', 'voluntários'] } },
     publico: { nome: 'Órgão público / município', slogan: 'Quem é lembrado, é bem atendido.',
@@ -35,12 +41,15 @@
   window.CA_segModeloOk = m => { const s = SEG[atual()]; return !s.modelos || !m || (!m.ramo && s.modelos.includes(m.key)); };
 
   /* ---------- Troca de palavras na interface ---------- */
-  const ORIG = { cliente: ['cliente', 'clientes'], loja: ['loja', 'lojas'], dono: ['dono', 'donos'], funcionario: ['funcionário', 'funcionários'] };
+  const ORIG = { contato: ['contato', 'contatos'], cliente: ['cliente', 'clientes'], loja: ['loja', 'lojas'], dono: ['dono', 'donos'], funcionario: ['funcionário', 'funcionários'] };
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   let regras = null, segRegras = null;
   function montar() {
     const s = SEG[atual()]; if (!s.voc) return null;
     const lista = [];
+    if (s.marca) { const m = s.marca.join(' '); lista.push(['Cliente Assistido', m], ['CLIENTE ASSISTIDO', m.toUpperCase()]); } // a marca vem antes de "cliente"
+    lista.push(['Google Contatos', 'Google Contatos']); // nome de produto: não troca
+    (s.troca || []).forEach(t => lista.push(t));
     Object.keys(ORIG).forEach(k => {
       const de = ORIG[k], para = s.voc[k]; if (!para) return;
       // "cliente(s)" vira o plural ("fiéis"), porque o singular com (s) não serve para todas as palavras (fiel → fiéis)
@@ -84,6 +93,13 @@
     document.body.dataset.segmento = seg;
     const s = SEG[seg];
     document.querySelectorAll('.slogan').forEach(el => { el.textContent = s.slogan; });
+    if (s.marca) { // 1.95.0: nome e sigla da marca no topo
+      document.querySelectorAll('.brand b.noVoc').forEach(b => { const tag = b.querySelector('.tagTreino'); b.innerHTML = s.marca[0] + ' <span>' + s.marca[1] + '</span> '; if (tag) b.appendChild(tag); });
+      document.querySelectorAll('.brand svg text').forEach(t => { t.textContent = s.sigla || t.textContent; });
+      document.title = s.marca.join(' ');
+    }
+    if (s.grupos && typeof GROUPS !== 'undefined') Object.assign(GROUPS, s.grupos);
+    if (window.CA_parIniciar) window.CA_parIniciar();
     if (seg === segRegras) return;
     if (segRegras && segRegras !== 'comercio') { location.reload(); return; } // voltar os textos originais exige recarregar
     segRegras = seg; regras = montar();
