@@ -4,8 +4,9 @@
 
 /* ---------- Versão do app ---------- */
 // Ao publicar uma nova versão: atualize APP_VERSION e NOVIDADES, e o CACHE do sw.js (ca-<versão>).
-const APP_VERSION = { num: '1.96.0', data: '18/12/2026' };
+const APP_VERSION = { num: '1.97.0', data: '18/12/2026' };
 const NOVIDADES = [
+  'Paróquia Assistida: datas de casamento e de batismo em cada paroquiano (💍 e 🕊️), com mensagem pronta no dia, e lembrete para cuidar dos afastados.',
   'Paróquia Assistida: modelos de campanha católicos (boas-vindas, sentimos sua falta, festa do padroeiro, dizimistas, intenções de oração) e datas litúrgicas (Quaresma, Semana Santa, Páscoa, Pentecostes, Corpus Christi, Aparecida, Finados, Advento, Natal); a IA das campanhas segue regras pastorais.',
   'Paróquia Assistida: versão para paróquias católicas, com paroquianos, pastorais e movimentos (várias por pessoa) e o grupo Dizimistas.',
   'No computador, o botão de enviar abre direto o WhatsApp Web, numa aba ao lado.',
@@ -1167,7 +1168,7 @@ function renderContatos() {
   $('#listaContatos').innerHTML = shown.map(c => {
     const pk = PACOTE(), v = c.veic || {};
     const proxV = pk ? vencTipos().map(t => ({ t, d: proxVenc(c, t) })).filter(x => x.d).sort((x, y) => x.d.localeCompare(y.d))[0] : null;
-    const info = [fmt(c.num), pk && ligado('veiculo') && (v.modelo || v.placa) ? pk.item.icone + ' ' + [v.modelo, v.placa].filter(Boolean).join(' ') : '', proxV ? proxV.t.ic + ' ' + fmtD(proxV.d) + (proxV.d.slice(0, 4) !== anoAtual() ? '/' + proxV.d.slice(2, 4) : '') : '', c.bday ? '🎂 ' + fmtBday(c.bday) : '', ehBeleza() ? (c.ultAtend ? '💇 último atendimento ' + c.ultAtend.split('-').reverse().join('/') + ' · ' + (diasDesde(c.ultAtend) === 0 ? 'hoje' : 'há ' + diasDesde(c.ultAtend) + ' dia' + (diasDesde(c.ultAtend) === 1 ? '' : 's')) : '') : c.compra ? '🛍️ comprou ' + c.compra.split('-').reverse().slice(0, 2).join('/') : '', c.groupManual ? 'grupo fixo' : '', ehParoquia() && (c.pastorais || []).length ? '⛪ ' + c.pastorais.map(p => esc(window.CA_pastNome(p))).join(', ') : ''].filter(Boolean).join(' · ');
+    const info = [fmt(c.num), pk && ligado('veiculo') && (v.modelo || v.placa) ? pk.item.icone + ' ' + [v.modelo, v.placa].filter(Boolean).join(' ') : '', proxV ? proxV.t.ic + ' ' + fmtD(proxV.d) + (proxV.d.slice(0, 4) !== anoAtual() ? '/' + proxV.d.slice(2, 4) : '') : '', c.bday ? '🎂 ' + fmtBday(c.bday) : '', ehBeleza() ? (c.ultAtend ? '💇 último atendimento ' + c.ultAtend.split('-').reverse().join('/') + ' · ' + (diasDesde(c.ultAtend) === 0 ? 'hoje' : 'há ' + diasDesde(c.ultAtend) + ' dia' + (diasDesde(c.ultAtend) === 1 ? '' : 's')) : '') : c.compra ? '🛍️ comprou ' + c.compra.split('-').reverse().slice(0, 2).join('/') : '', c.groupManual ? 'grupo fixo' : '', ehParoquia() && (c.pastorais || []).length ? '⛪ ' + c.pastorais.map(p => esc(window.CA_pastNome(p))).join(', ') : '', ehParoquia() && c.casamento ? '💍 ' + fmtBday(c.casamento) : '', ehParoquia() && c.batismo ? '🕊️ ' + fmtBday(c.batismo) : ''].filter(Boolean).join(' · ');
     return `
     <div class="it ct${SEL.has(c.id) ? ' sel' : ''}">
       <div class="ctTop"><input type="checkbox" class="ck" data-sel="${c.id}"${SEL.has(c.id) ? ' checked' : ''} aria-label="Selecionar">
@@ -1176,6 +1177,7 @@ function renderContatos() {
         <select data-grp="${c.id}" aria-label="Grupo">${groupOptions(c.group)}</select>
         <button class="ic" title="Enviar campanha" data-avulso="${c.id}">📤</button>
         ${ehParoquia() ? `<button class="ic" title="Pastorais e movimentos" aria-label="Pastorais e movimentos de ${esc(c.name || 'contato')}" data-past="${c.id}">⛪</button>` : ''}
+        ${ehParoquia() ? `<button class="ic" title="Data do casamento" aria-label="Data do casamento de ${esc(c.name || 'contato')}" data-cas="${c.id}">💍</button><button class="ic" title="Data do batismo" aria-label="Data do batismo de ${esc(c.name || 'contato')}" data-bat="${c.id}">🕊️</button>` : ''}
         ${pk && ligado('veiculo') ? `<button class="ic" title="${esc(pk.item.rotulo)} e serviços" data-veic="${c.id}">${pk.item.icone}</button>` : ''}
         ${ehBeleza() ? `<button class="ic" title="Registrar a data do último atendimento" aria-label="Registrar a data do último atendimento" data-atend="${c.id}">💇</button>` : ligado('posvenda') ? `<button class="ic" title="Registrar compra de hoje" data-compra="${c.id}">🛍️</button>` : ''}
         ${ligado('niver') ? `<button class="ic" title="Aniversário" data-bd="${c.id}">🎂</button>` : ''}
@@ -1403,7 +1405,7 @@ document.addEventListener('click', e => {
   save(); renderAll();
 });
 
-function renderAll() { aplicarPacote(); renderVenc(); autoGroups(); renderKPIs(); renderRevisao(); renderContatos(); renderHoje(); renderPendingDDD(); renderNiver(); renderPosVenda(); renderDatas(); renderHistorico(); if (window.CA_renderDash) window.CA_renderDash(); if (window.CA_renderTreino) window.CA_renderTreino(); saveSummary(); if (window.CA_renderGInfo) window.CA_renderGInfo(); if (window.CA_waMarcar) window.CA_waMarcar(); }
+function renderAll() { aplicarPacote(); renderVenc(); autoGroups(); renderKPIs(); renderRevisao(); renderContatos(); renderHoje(); renderPendingDDD(); renderNiver(); if (window.CA_parRender) window.CA_parRender(); renderPosVenda(); renderDatas(); renderHistorico(); if (window.CA_renderDash) window.CA_renderDash(); if (window.CA_renderTreino) window.CA_renderTreino(); saveSummary(); if (window.CA_renderGInfo) window.CA_renderGInfo(); if (window.CA_waMarcar) window.CA_waMarcar(); }
 function showMsg(sel, t) { const el = $(sel); el.textContent = t; el.classList.remove('hide'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hide'), 8000); }
 
 /* ---------- Eventos ---------- */

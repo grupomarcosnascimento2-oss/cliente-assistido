@@ -140,6 +140,13 @@
       <div id="niverLista"></div>
       <div id="niverProx"></div>
     </div>
+    <div class="card niver hide soParoquia" id="parDatasCard">
+      <h3>💍 Datas especiais</h3>
+      <p class="mut small" id="parDatasResumo"></p>
+      <div id="parDatasLista"></div>
+      <div id="parDatasProx"></div>
+    </div>
+    <div class="card hide soParoquia" id="afastCard"></div>
     <div class="card hide" id="vencCard">
       <h3>🔧 Vencimentos</h3>
       <p class="mut small" id="vencResumo"></p>
@@ -338,6 +345,14 @@
       <summary><span class="histTit">🎂 Mensagem de parabéns</span><small class="mut">O texto enviado no dia do aniversário</small></summary>
       <p class="mut small">Use <b>{nome}</b> para o primeiro nome e <b>{loja}</b> para o nome da loja. Texto entre asteriscos (*assim*) aparece em <b>negrito</b> no WhatsApp. Vale para todos os aniversariantes.</p>
       <textarea class="auto" id="niverMsg" rows="4"></textarea>
+    </details>
+    <details class="card histBox so-dono soParoquia" id="parMsgCard">
+      <summary><span class="histTit">💍 Mensagens das datas especiais</span><small class="mut">Aniversário de casamento e de batismo</small></summary>
+      <p class="mut small">Use <b>{nome}</b> para o primeiro nome e <b>{loja}</b> para o nome da paróquia.</p>
+      <label class="small"><b>💍 Aniversário de casamento</b></label>
+      <textarea class="auto" id="parMsgCas" rows="4"></textarea>
+      <label class="small"><b>🕊️ Aniversário de batismo</b></label>
+      <textarea class="auto" id="parMsgBat" rows="4"></textarea>
     </details>
     <details class="card histBox so-dono" id="pvMsgCard">
       <summary><span class="histTit">🛍️ Mensagens de pós-venda</span><small class="mut">Agradecimento no dia seguinte e "como ficou?" depois de 7 dias</small></summary>
